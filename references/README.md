@@ -14,11 +14,10 @@ A local copy of the paper can be saved as `references/fast.pdf`.
 PDF files in this folder are ignored by Git. Use the links above to
 identify the source and version when reporting results.
 
-## Possible experiment data
+## Proposed experiment data
 
 - LeRobot ALOHA simulated transfer-cube dataset:
   https://huggingface.co/datasets/lerobot/aloha_sim_transfer_cube_human
 
-This is a candidate dataset, not yet a final experimental choice.
-Record the selected dataset version, preprocessing, and episode split
-in the experiment documentation.
+See `experiments/README.md` for the pinned version, preprocessing, and
+episode split. Only action data are needed for the proposed comparison.

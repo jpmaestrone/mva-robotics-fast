@@ -1,6 +1,6 @@
 # FAST reading notes — 11 November 2026
 
-Paper #29: Karl Pertsch et al., [FAST: Efficient Action Tokenization for Vision-Language-Action Models](https://arxiv.org/abs/2501.09747), arXiv v1 (16 January 2025). See also the [project page](https://www.pi.website/research/fast) and [official FAST+ processor](https://huggingface.co/physical-intelligence/fast/tree/ec4d7aa71691cac0b8bed6942be45684db2110f4). The local `references/fast.pdf` is a 19-page copy. These notes separate published evidence from our intended work.
+Paper #29: Karl Pertsch et al., [FAST: Efficient Action Tokenization for Vision-Language-Action Models](https://arxiv.org/abs/2501.09747), arXiv v1 (16 January 2025). See also the [project page](https://www.pi.website/research/fast) and [official FAST+ processor](https://huggingface.co/physical-intelligence/fast/tree/ec4d7aa71691cac0b8bed6942be45684db2110f4). A local PDF copy, if present, is ignored by Git. These notes separate published evidence from our intended work.
 
 ## Problem and claim in the paper
 

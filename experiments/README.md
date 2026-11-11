@@ -1,8 +1,21 @@
 # Next experiment: FAST+ on held-out ALOHA actions
 
+## Tokenizer smoke test
+
+The deterministic [smoke test](smoke_fast.py) uses the official FAST+ processor at revision `ec4d7aa71691cac0b8bed6942be45684db2110f4`. Its source was inspected before using `trust_remote_code=True`; the script checks the reviewed source hash before loading. From the repository root, with `uv` and Python 3.14:
+
+```sh
+UV_CACHE_DIR=/tmp/fast-uv-cache uv venv /tmp/fast-smoke-venv --python python3
+UV_CACHE_DIR=/tmp/fast-uv-cache uv pip install --python /tmp/fast-smoke-venv/bin/python 'transformers==4.57.1' 'scipy==1.16.3' 'numpy==2.3.4'
+HF_HOME=/tmp/fast-hf-cache /tmp/fast-smoke-venv/bin/python -c 'from huggingface_hub import snapshot_download; snapshot_download(repo_id="physical-intelligence/fast", revision="ec4d7aa71691cac0b8bed6942be45684db2110f4", allow_patterns=["processing_action_tokenizer.py", "processor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json"], local_dir="/tmp/fast-official-checkpoint")'
+HF_HOME=/tmp/fast-hf-cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 /tmp/fast-smoke-venv/bin/python experiments/smoke_fast.py --model-dir /tmp/fast-official-checkpoint
+```
+
+Verified on an arm64 Mac with Python 3.14.6: two 50×14 chunks decoded to the same shape, with 84 and 74 tokens; MSE was 0.000255 and 0.000233. This is a synthetic round-trip check, not a dataset result. No PyTorch or CUDA is needed.
+
 ## Scope and verified data
 
-Our next experiment is an offline action-codec comparison, not a full VLA. Use [LeRobot's simulated ALOHA transfer-cube human dataset](https://huggingface.co/datasets/lerobot/aloha_sim_transfer_cube_human) pinned to revision `6a43d500f101255823a9d2b9dc244eeb01a2cd31`. We checked its current `meta/info.json`: LeRobot v3, 50 episodes, 20,000 frames, 50 Hz, `action` as 14 `float32` values, and `episode_index`/`frame_index` fields. Three `data/chunk-000/file-*.parquet` files are 1,043,784, 1,031,127, and 186,569 bytes (2,261,480 bytes total). Download these and the metadata only; the video files are unnecessary. The public dataset card still displays v2 paths, so rely on the pinned v3 metadata and inspect actual Parquet columns before writing the loader. No dataset has been downloaded or benchmarked in this session.
+Our next experiment is an offline action-codec comparison, not a full VLA. Use [LeRobot's simulated ALOHA transfer-cube human dataset](https://huggingface.co/datasets/lerobot/aloha_sim_transfer_cube_human) pinned to revision `6a43d500f101255823a9d2b9dc244eeb01a2cd31`. We checked its `meta/info.json`: LeRobot v3, 50 episodes, 20,000 frames, 50 Hz, `action` as 14 `float32` values, and `episode_index`/`frame_index` fields. Three `data/chunk-000/file-*.parquet` files are 1,043,784, 1,031,127, and 186,569 bytes (2,261,480 bytes total). Download these and the metadata only; the video files are unnecessary. The public dataset card still displays v2 paths, so rely on the pinned v3 metadata and inspect actual Parquet columns before writing the loader. Dataset results have not yet been recorded here.
 
 ## Protocol
 
@@ -21,4 +34,4 @@ The paper's small synthetic example asks a transformer to predict a cubic spline
 
 ## What the results cannot show
 
-FAST+'s training mixture includes ALOHA (paper Appendix A), so this dataset does not establish unseen-robot generalization. Compression and reconstruction alone do not demonstrate better action prediction, robot task success, or the paper's large-scale VLA training-speed result. No full VLA training is planned for tonight.
+FAST+'s training mixture includes ALOHA (paper Appendix A), so this dataset does not establish unseen-robot generalization. Compression and reconstruction alone do not demonstrate better action prediction, robot task success, or the paper's large-scale VLA training-speed result. Full VLA training is outside this proposal's scope.
