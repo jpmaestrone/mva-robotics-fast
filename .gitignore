@@ -1,0 +1,43 @@
+# Local paper copies; keep references/README.md tracked
+/references/*.pdf
+/references/**/*.pdf
+
+# Downloaded data, model weights, and temporary experiment output
+/data/
+/models/
+/checkpoints/
+/outputs/
+/results/raw/
+/results/tmp/
+*.parquet
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local configuration and system files
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# LaTeX intermediates; keep docs/project-plan.pdf trackable
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.xdv

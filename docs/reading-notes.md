@@ -1,0 +1,39 @@
+# FAST reading notes — 11 November 2026
+
+Paper #29: Karl Pertsch et al., [FAST: Efficient Action Tokenization for Vision-Language-Action Models](https://arxiv.org/abs/2501.09747), arXiv v1 (16 January 2025). See also the [project page](https://www.pi.website/research/fast) and [official FAST+ processor](https://huggingface.co/physical-intelligence/fast/tree/ec4d7aa71691cac0b8bed6942be45684db2110f4). The local `references/fast.pdf` is a 19-page copy. These notes separate published evidence from our intended work.
+
+## Problem and claim in the paper
+
+A VLA policy predicts a chunk of continuous robot actions. The common autoregressive representation assigns one discrete bin token to every action dimension at every time step, usually 256 bins. A 50-step, 14-dimensional chunk therefore has 700 tokens. For smooth high-rate actions, adjacent bins carry little new information; a next-token model can lower loss by copying recent actions while failing to predict the intended motion (Sections III–IV). FAST instead compresses the action trajectory before next-token training. The paper's claim about robot success concerns *policies trained with FAST*, not tokenization in isolation.
+
+## Method (paper Section V; checked against official processor source)
+
+1. **Normalize** each action dimension: map the training set's 1st and 99th percentiles to -1 and +1. Compute these statistics on training episodes only for our work. The released `UniversalActionProcessor` itself does **not** normalize input; its model card recommends already normalized, roughly one-second chunks.
+2. **DCT** each dimension along the time axis (orthonormal DCT in the released implementation). Slow variation is concentrated in low-frequency coefficients.
+3. **Quantize** coefficients by multiplying by scale `gamma` and rounding. Small coefficients become zero. Higher scale improves fidelity but usually yields more tokens. The paper's dataset-specific experiments use scale 10 and BPE vocabulary 1024; the released FAST+ config uses scale 10 and vocabulary 2048 with a learned `min_token=-354`.
+4. **Order coefficients** frequency first, with action dimensions interleaved within each frequency. This makes coarse motion appear before fine detail in an autoregressive output. The official source calls `dct(..., axis=1)` for batched chunks and flattens each `[time, dimension]` coefficient matrix in row-major order, matching this ordering.
+5. **BPE** maps the integer coefficient stream to a shorter, variable-length token sequence. It is lossless *relative to the quantized coefficients*; the scale-and-round step is lossy. Repeated zeros and coefficient patterns become compact. The BPE vocabulary is the only trained tokenizer component. FAST+ was fitted to about one million cross-embodiment one-second robot chunks.
+6. **Decode** BPE tokens back to the coefficient matrix, divide by scale, apply inverse orthonormal DCT, then undo external normalization if needed. The caller must supply or have cached horizon and action dimension. In the released processor, a decode exception prints an error and substitutes an all-zero coefficient matrix, so reconstruction error should be checked rather than trusting shape alone.
+
+The official pretrained processor source was inspected before any `trust_remote_code=True` call. It imports NumPy, SciPy, Hugging Face `tokenizers`, and `transformers`; it has no model or weight loading, shell invocation, or network call in its action encode/decode methods. Source: [`processing_action_tokenizer.py`](https://huggingface.co/physical-intelligence/fast/blob/ec4d7aa71691cac0b8bed6942be45684db2110f4/processing_action_tokenizer.py), SHA-256 `6f021ca1f4c1b194ab6fa399d80baf3d642eadb17efb8f73301e4ac401522c20`. The processor's `fit` method trains a new BPE vocabulary; we did not run it.
+
+## Main published experiments and evidence
+
+- **Didactic prediction task (Section IV, Fig. 3):** a small autoregressive Transformer predicts a cubic spline through four supplied points. The target is sampled at 25–800 time steps with the underlying function unchanged. The 256-bin per-step representation's prediction MSE rises at higher rates, while FAST remains low. This tests *prediction learning*, beyond a codec round trip.
+- **Token count (Table I, one-second chunks):** BridgeV2 7D/5 Hz: 35 naive versus 20 FAST; DROID 7D/15 Hz: 105 versus 29; table bussing 7D/20 Hz: 140 versus 28; shirt folding 14D/50 Hz: 700 versus 53. The table compares default settings at comparable reconstruction error, not a universal constant compression factor.
+- **Policy evaluation (Section VI):** FAST/FAST+ versus naive bins and FSQ with `pi_0` and an adapted OpenVLA. Results include LIBERO simulation and six real-robot settings; Fig. 6 reports mean and 95% CI. On high-frequency bussing and shirt folding, the naive-token policies make little or no task progress. FAST+ is close to dataset-specific FAST in the evaluated policies. The paper also tests DROID zero-shot in new environments, with important qualitative results.
+- **Scale and ablations:** removing BPE worsens rollouts and increases repeated zero tokens (Section VI-D). In the large cross-embodiment `pi_0` comparison, FAST uses about 5x fewer training GPU hours to reach reported performance comparable with flow matching (Section VI-F). These are expensive *VLA training results*, not implied by a codec benchmark.
+
+## Reproducible subset we propose
+
+Use the released FAST+ processor and train-only quantile normalization on action-only [LeRobot ALOHA simulated transfer-cube human](https://huggingface.co/datasets/lerobot/aloha_sim_transfer_cube_human) episodes. At pinned dataset revision `6a43d500f101255823a9d2b9dc244eeb01a2cd31`, `meta/info.json` reports LeRobot v3, 50 episodes, 20,000 frames, 50 Hz, and 14 `float32` action values per frame; the three action Parquet shards total 2,261,480 bytes. Its public dataset card currently displays an older v2 path layout, so use the pinned v3 metadata and inspect columns before processing. Compare held-out 50-step chunk token counts and normalized reconstruction errors with a per-timestep 256-bin baseline; sweep temporal subsampling for a rate-distortion comparison. This is a *qualitative reproduction of Table I's compression trend on a different dataset*, not a replication of its exact numbers or policy results.
+
+As a separate optional learning check, recreate the paper's four-point spline prediction setup with a small equal-budget predictor across sampling rates. That would be needed before claiming an effect on prediction, and still would not establish robot task success. Our original analysis will stratify held-out robot chunks by high-frequency DCT energy and test whether the FAST+/baseline token-fidelity gap changes across strata (see `experiments/README.md`).
+
+## Limitations and cautions
+
+- Token counts depend on normalization, chunk length, action scale, smoothness, and trained BPE vocabulary. A single synthetic chunk is a smoke test, not a benchmark.
+- Normalization learned from the test episodes would leak information. Binning's 700 tokens at 50 Hz is fixed unless the baseline explicitly subsamples; compare fidelity at matched token budget as well as the native schemes.
+- Reconstruction MSE can hide peak or gripper errors. Report per-dimension error and max error; plot example trajectories.
+- Our ALOHA data are simulated and may be present in FAST+'s universal training mixture: the paper's Appendix A includes ALOHA. Thus this is *not* a claim of tokenizer generalization to an unseen robot.
+- Codec compression/reconstruction alone cannot show improved robot task success, better action prediction, or reproduce large-scale VLA training speed. The released code's slower autoregressive inference (about 750 ms versus 100 ms per chunk in the paper's 4090 comparison) is another practical trade-off (Section VI-E).

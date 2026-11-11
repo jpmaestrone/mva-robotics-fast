@@ -1,0 +1,44 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=16mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue!50!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=1.3em,topsep=1pt,itemsep=0pt,parsep=0pt}
+\pagestyle{empty}
+\newcommand{\heading}[1]{\vspace{5pt}\textbf{\color{blue!45!black}#1}\hspace{4pt}}
+
+\begin{document}
+{\Large\bfseries FAST: action tokenization at 50 Hz}\hfill{\small MVA Robotics, paper \#29}\\[-1pt]
+{\small Juan Pedro Maestrone \quad\textbullet\quad Pedro Pertusso \hfill Teacher discussion: 12 November 2026; poster: 3 December 2026}
+\vspace{3pt}\hrule\vspace{4pt}
+
+\heading{Motivation and question.} Per-timestep binning turns a one-second, 50 Hz, 14-dimensional robot action chunk into 700 autoregressive tokens. FAST applies a temporal DCT, coefficient rounding, and BPE to remove redundancy. \textbf{At matched reconstruction fidelity on held-out ALOHA action chunks, how much does released FAST+ reduce token count relative to 256-bin per-timestep encoding, and how does that gap vary with temporal frequency content?}
+
+\heading{Feasible reproduction.} Reproduce the \emph{compression-versus-reconstruction trend} of FAST Table I, using released FAST+ and a different, public 50 Hz action dataset. We will not claim its published task-success scores or 5$\times$ VLA training speed from a tokenizer-only study. If time permits, we will separately reproduce the small four-point cubic-spline prediction example (paper Fig. 3) with an equal-budget predictor at several sampling rates.
+
+\heading{Data and protocol.} LeRobot \texttt{aloha\_sim\_transfer\_cube\_human} at revision \texttt{6a43d500}: 50 episodes, 20,000 frames, 14-D actions, 50 Hz. Pinned v3 metadata puts actions in three Parquet shards (2.26 MB total); videos are unnecessary. Split whole episodes 0--39 for train, 40--44 for validation, 45--49 for test. Form nonoverlapping 50-step chunks within episodes. Fit each dimension's 1st/99th-percentile normalization \emph{only on train}; map to $[-1,1]$, clip both inputs identically, and report the clipping rate.
+
+\heading{Comparisons and metrics.} FAST+ uses the official fixed BPE and scale 10. Baseline: each value in each timestep gets one of 256 uniform bins, using the same train-only normalization; default length is 700 tokens/chunk. Sweep FAST coefficient scale only if we train a dataset-specific tokenizer; for FAST+ keep its released scale. For a fair rate--distortion curve, also subsample baseline time steps and linearly interpolate to 50 Hz, selecting settings on validation only. On test report mean/median/p90 tokens, compression ratio, normalized MSE and MAE, max error, per-joint/gripper error, and example trajectories. Plot token count versus error; include bootstrap intervals over episodes.
+
+\heading{Original experiment.} Rank held-out chunks by the fraction of DCT energy above one-quarter of the Nyquist frequency. Compare the FAST+/binning rate--distortion gap in low- and high-frequency strata; also inspect whether gripper discontinuities dominate error. This probes where transform compression is less effective, without changing the tokenizer or claiming policy success.
+
+\heading{Milestones.} 11 Nov: paper/source review, one-page plan, deterministic FAST+ smoke test. 12 Nov: confirm scope and evaluation with teachers. 13--17 Nov: load action-only Parquet and implement episode split, train normalization, binning. 18--23 Nov: run held-out codec comparison and trajectory plots. 24--27 Nov: spectral stratification and, if feasible, small spline predictor. 28 Nov--2 Dec: audit results, limitations, poster and rehearsal. 3 Dec: poster session.
+
+\heading{Risks and fallbacks.} FAST+ may have seen ALOHA-like trajectories in pretraining, so this is no unseen-domain generalization test. If data access or format blocks us, run the same codec protocol on deterministic synthetic chunks; if predictor training is too costly on the Apple Silicon Mac, omit it and state the narrower codec result. No CUDA or full VLA training assumed.
+
+\heading{Questions for 12 November.}
+\begin{itemize}
+  \item Is a careful codec reproduction on public ALOHA actions sufficient, or is the toy prediction model essential for this project?
+  \item Should we prioritize matched reconstruction error, matched token budget, or both in the primary poster figure?
+  \item Does FAST+'s likely ALOHA exposure make a dataset-specific tokenizer or another held-out robot preferable?
+  \item What evidence would the teachers expect before discussing downstream task success, given our compute and deadline?
+\end{itemize}
+\vfill
+{\footnotesize Source: Pertsch et al., \href{https://arxiv.org/abs/2501.09747}{arXiv:2501.09747} (2025); \href{https://huggingface.co/physical-intelligence/fast}{official FAST+}; \href{https://huggingface.co/datasets/lerobot/aloha_sim_transfer_cube_human}{LeRobot ALOHA}. Proposed experiments above are ours.}
+\end{document}
