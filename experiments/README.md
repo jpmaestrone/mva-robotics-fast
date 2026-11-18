@@ -5,7 +5,7 @@
 The deterministic [smoke test](smoke_fast.py) uses the official FAST+ processor at revision `ec4d7aa71691cac0b8bed6942be45684db2110f4`. Its source was inspected before using `trust_remote_code=True`; the script checks the reviewed source hash before loading. From the repository root, with `uv` and Python 3.14:
 
 ```sh
-UV_CACHE_DIR=/tmp/fast-uv-cache uv venv /tmp/fast-smoke-venv --python python3
+UV_CACHE_DIR=/tmp/fast-uv-cache uv venv /tmp/fast-smoke-venv --python "$(command -v python3)"
 UV_CACHE_DIR=/tmp/fast-uv-cache uv pip install --python /tmp/fast-smoke-venv/bin/python 'transformers==4.57.1' 'scipy==1.16.3' 'numpy==2.3.4'
 HF_HOME=/tmp/fast-hf-cache /tmp/fast-smoke-venv/bin/python -c 'from huggingface_hub import snapshot_download; snapshot_download(repo_id="physical-intelligence/fast", revision="ec4d7aa71691cac0b8bed6942be45684db2110f4", allow_patterns=["processing_action_tokenizer.py", "processor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json"], local_dir="/tmp/fast-official-checkpoint")'
 HF_HOME=/tmp/fast-hf-cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 /tmp/fast-smoke-venv/bin/python experiments/smoke_fast.py --model-dir /tmp/fast-official-checkpoint
