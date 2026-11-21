@@ -6,6 +6,7 @@ Course project on [FAST: Efficient Action Tokenization for Vision-Language-Actio
 
 - [Paper notes](docs/reading-notes.md) and [project proposal](docs/project-plan.pdf)
 - [Experiment guide](experiments/README.md) and [experiment log](docs/experiment-log/README.md)
+- [Next steps](docs/next-steps.md)
 - [ALOHA codec results](results/aloha-codec-report.md)
 
 ## LLM use
