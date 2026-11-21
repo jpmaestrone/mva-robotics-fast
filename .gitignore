@@ -21,6 +21,7 @@
 .venv/
 .venv-aloha/
 .venv-libero/
+.venv-libero-policy/
 __pycache__/
 *.py[cod]
 .pytest_cache/
