@@ -1,0 +1,6 @@
+# Experiment log
+
+Record each experiment’s question, setup, result, and limitations.
+
+- [ALOHA experiments](aloha.md)
+- [LIBERO experiments](libero.md)
