@@ -22,7 +22,7 @@ Keep one short entry per run or change of setup: date, question, data and split,
 
 This measures codec compression, not policy performance or inference speed. Token counts alone do not measure bits or model runtime. The sample has only five validation episodes; clipping is substantial and episode 44 dominates mean MSE. FAST+ was trained on a mixture containing ALOHA, but whether it included these exact demonstrations is unknown.
 
-**Reproduce:** Follow the [experiment guide](../experiments/README.md). The [local run JSON](../outputs/bpe-ablation-validation/results.json) is Git-ignored; it records chunk metrics, quantiles, data and source hashes, package versions, and settings.
+**Reproduce:** Follow the [BPE guide](../experiments/docs/aloha-bpe.md). The [local run JSON](../outputs/bpe-ablation-validation/results.json) is Git-ignored; it records chunk metrics, quantiles, data and source hashes, package versions, and settings.
 
 **Next:** Compare the same protocol on an additional dataset. Choose a new evaluation set before making a final generalization claim.
 
@@ -38,4 +38,4 @@ To check that changing a setting refits BPE and runs end to end, repeated the va
 
 Clipping alone has validation MSE 0.001103. It is a reference, not a value to subtract from reconstruction error. Mean FAST gripper MAE at scale 10 is 0.00746 left and 0.00983 right. The worst chunk, selected after inspecting validation (episode 44, frame 250), has FAST MSE 0.01267 and clipping-reference MSE 0.01281; the plotted largest-error dimension lies outside the normalization range. This example does not establish how FAST handles abrupt gripper transitions in general.
 
-[Rate–distortion plot](../outputs/aloha-analysis-validation-v2/rate_distortion.png) · [Histogram and per-episode errors](../outputs/aloha-analysis-validation-v2/validation_details.png) · [Worst chunk](../outputs/aloha-analysis-validation-v2/worst_chunk.png) · [Metrics and provenance](../outputs/aloha-analysis-validation-v2/results.json). Outputs are local and Git-ignored; run [the guide](../experiments/README.md) to regenerate them. Comparisons describe only five validation episodes and do not establish policy success or inference speed.
+[Rate–distortion plot](../outputs/aloha-analysis-validation-v2/rate_distortion.png) · [Histogram and per-episode errors](../outputs/aloha-analysis-validation-v2/validation_details.png) · [Worst chunk](../outputs/aloha-analysis-validation-v2/worst_chunk.png) · [Metrics and provenance](../outputs/aloha-analysis-validation-v2/results.json). Outputs are local and Git-ignored; follow the [sweep guide](../experiments/docs/aloha-rate-distortion.md) to regenerate them. Comparisons describe only five validation episodes and do not establish policy success or inference speed.
