@@ -80,8 +80,10 @@ def main():
     parser.add_argument("--max-steps", type=int, default=280)
     parser.add_argument("--initial-state", type=int, default=0)
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--task-id", type=int, default=0)
     parser.add_argument("--codec", choices=("baseline", "fast"), default="baseline")
     parser.add_argument("--fast-model-dir", type=Path, default=Path("/tmp/fast-official-checkpoint"))
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
     if args.max_steps < 1:
         parser.error("--max-steps must be positive")
@@ -98,7 +100,9 @@ def main():
     torch.manual_seed(args.seed)
 
     suite = benchmark.get_benchmark_dict()["libero_object"]()
-    task = suite.get_task(0)
+    if not 0 <= args.task_id < suite.n_tasks:
+        parser.error(f"--task-id must be between 0 and {suite.n_tasks - 1}")
+    task = suite.get_task(args.task_id)
     task_path = Path(get_libero_path("bddl_files")) / task.problem_folder / task.bddl_file
     state_path = Path(get_libero_path("init_states")) / task.problem_folder / task.init_states_file
     # LIBERO's fixed initial states include NumPy objects; load only the pinned source's file.
@@ -139,13 +143,13 @@ def main():
     finally:
         environment.close()
 
-    output_dir = OUTPUT_DIR / args.codec / f"state-{args.initial_state:02d}-seed-{args.seed}"
+    output_dir = args.output_dir / f"task-{args.task_id:02d}" / args.codec / f"state-{args.initial_state:02d}-seed-{args.seed}"
     output_dir.mkdir(parents=True, exist_ok=True)
     frames[0].save(output_dir / "rollout.gif", save_all=True, append_images=frames[1:], duration=100, loop=0)
     np.save(output_dir / "actions.npy", np.asarray(executed_actions))
     np.save(output_dir / "predicted_actions.npy", np.asarray(predicted_actions))
     errors = np.asarray(executed_actions) - np.asarray(predicted_actions)
-    result = {"suite": "libero_object", "task_id": 0, "task": task.language, "initial_state": args.initial_state,
+    result = {"suite": "libero_object", "task_id": args.task_id, "task": task.language, "initial_state": args.initial_state,
               "seed": args.seed, "codec": args.codec, "steps": len(frames), "max_steps": args.max_steps,
               "success": success, "action_mse": float(np.mean(errors ** 2)),
               "action_max_abs_error": float(np.max(np.abs(errors))),

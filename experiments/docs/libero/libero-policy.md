@@ -1,6 +1,6 @@
 # LIBERO policy rollout on a Mac
 
-This exploratory rollout uses the community [PulseVLA-LIBERO](https://huggingface.co/verapulse/pulsevla-libero-0.5b) policy, not a FAST-trained policy. It runs one LIBERO-Object task on the CPU and saves a GIF and result. Tested on an Apple M5 Pro with Python 3.10.20; this custom integration is not the policy authors' benchmark evaluation.
+This exploratory rollout uses the community [PulseVLA-LIBERO](https://huggingface.co/verapulse/pulsevla-libero-0.5b) policy, not a FAST-trained policy. It runs LIBERO-Object tasks on the CPU and saves a GIF and result. Tested on an Apple M5 Pro with Python 3.10.20; this custom integration is not the policy authors' benchmark evaluation.
 
 First complete the [simulator setup](libero-setup.md), then from the repository root:
 
@@ -24,7 +24,7 @@ LIBERO_CONFIG_PATH="$PWD/data/libero-config" PYTHONPATH="$PWD/data/libero:$PWD/m
   .venv-libero-policy/bin/python experiments/libero/rollout_policy.py
 ```
 
-The script uses task 0, initial state 0, seed 1, and up to 280 actions, replanning every ten. To compare baseline and FAST+ on states 0–4:
+The script defaults to LIBERO-Object task 0, initial state 0, seed 1, and up to 280 actions, replanning every ten. To compare baseline and FAST+ on states 0–4:
 
 ```sh
 for initial_state in 0 1 2 3 4; do
@@ -36,8 +36,26 @@ for initial_state in 0 1 2 3 4; do
 done
 ```
 
-`--max-steps 20` makes a shorter check. Each mode, state, and seed has its own directory under `outputs/libero-paired/`, with a GIF, predicted and executed actions, and result JSON. Repeating the same settings replaces its files. The old `outputs/libero-policy/` directories remain readable by the notebook.
+`--max-steps 20` makes a shorter check. Each task, mode, state, and seed has its own directory under `outputs/libero-paired/`, with a GIF, predicted and executed actions, and result JSON. Repeating the same settings replaces its files. Older outputs remain in their original directories.
+
+To repeat the comparison on tasks 0–2, initial states 0–1, and seeds 1–2, use a separate output directory:
+
+```sh
+for task_id in 0 1 2; do
+  for seed in 1 2; do
+    for initial_state in 0 1; do
+      for codec in baseline fast; do
+        HF_HOME=/tmp/fast-hf-cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+        LIBERO_CONFIG_PATH="$PWD/data/libero-config" PYTHONPATH="$PWD/data/libero:$PWD/models/pulsevla-libero" \
+          .venv-libero-policy/bin/python experiments/libero/rollout_policy.py --task-id "$task_id" --seed "$seed" --initial-state "$initial_state" --codec "$codec" --output-dir outputs/libero-multitask || break 4
+      done
+    done
+  done
+done
+```
+
+These three LIBERO-Object tasks use different objects in the same pick-and-place setting. [Inspect the multi-task results](../../libero/libero-multi-task.ipynb) in the notebook; incomplete pairs are marked. To inspect new default-output runs, change its `output_dir` to `root / 'outputs/libero-paired'`. The other [LIBERO notebook](../../libero/libero-single-task.ipynb) reads the earlier single-task runs.
 
 The policy predicts 50 actions and executes the first ten before replanning. FAST+ compresses those ten after policy denormalization, using the action space's nominal `[-1, 1]` range as a fixed identity scale. Values outside that range are **not clipped** by this experiment and are counted in the result; neither are decoded values clipped by the experiment. The simulator's controller applies its own limits. Token counts cover full ten-step chunks, including any unused tail when an episode finishes mid-chunk. MSE and maximum error compare only executed actions with the original predictions in that same run. Both modes receive the same state and seed, but their closed-loop trajectories can diverge.
 
-Open the [LIBERO notebook](../../libero/libero.ipynb) to inspect saved episodes and actions. It uses the existing [ALOHA notebook environment](../aloha/aloha-setup.md); run the policy separately using the command above. A few attempts are not a success-rate estimate. The custom adapter and macOS dependencies differ from the policy's published evaluation, so its reported benchmark numbers do not validate this setup.
+Open the [LIBERO notebook](../../libero/libero-single-task.ipynb) to inspect saved episodes and actions. It uses the existing [ALOHA notebook environment](../aloha/aloha-setup.md); run the policy separately using the command above. A few attempts are not a success-rate estimate. The custom adapter and macOS dependencies differ from the policy's published evaluation, so its reported benchmark numbers do not validate this setup.

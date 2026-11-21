@@ -10,4 +10,4 @@ Results and limitations are in the [experiment log](../../docs/experiment-log/RE
 
 The [ALOHA notebook](../aloha/aloha.ipynb) provides an interactive view of saved results.
 
-For simulation, see the [LIBERO setup](libero/libero-setup.md), [policy rollout](libero/libero-policy.md), and [notebook](../libero/libero.ipynb).
+For simulation, see the [LIBERO setup](libero/libero-setup.md), [policy rollout](libero/libero-policy.md), and notebooks for [single-task](../libero/libero-single-task.ipynb) and [multi-task](../libero/libero-multi-task.ipynb) results.
