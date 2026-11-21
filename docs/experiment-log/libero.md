@@ -1,5 +1,26 @@
 # LIBERO experiment log
 
+## 21 Nov 2026 — Spatial and Goal paired rollouts
+
+**Setup:** Compare baseline and FAST+ scale 10 on LIBERO-Spatial task 0 (bowl onto plate) and LIBERO-Goal task 0 (open middle drawer). Each task uses fixed initial states 0–2 and seeds 1–2, for six pairs; limits are 280 actions for Spatial and 300 for Goal. Both modes start with the same initial state and seed; the policy is not FAST-trained.
+
+| Suite | Baseline successes | FAST+ successes |
+| --- | ---: | ---: |
+| Spatial | 5/6 | 6/6 |
+| Goal | 6/6 | 6/6 |
+
+All pairs had identical initial predicted chunks. Action shapes, saved MSEs, and outputs were verified. The only differing outcome was Spatial state 2, seed 2: baseline failed after 280 steps, FAST+ succeeded after 100. Visual inspection of the final frames shows the FAST+ bowl on the plate, whereas the baseline had not placed it on the plate. In the FAST+ run, action MSE was 0.000523, maximum absolute error was 0.1064 in motion dimension 2, and gripper sign changes occurred at zero-based action indices 35, 54, and 65. The gripper sign did not differ between predicted and reconstructed actions in that run. These observations do not establish which action differences caused the divergent outcomes.
+
+**Offline bin comparison:** On 124 complete ten-step chunks from these FAST+ trajectories, full-rate 256-bin reconstruction had mean MSE 0.0000168 and used 70 tokens per chunk. FAST+ at scale 80 had mean MSE 0.0000131 and 35.24 tokens per chunk; scale 80 was selected using the previously inspected Object actions below, not tuned on these chunks. This is an approximate aggregate error match, not equality per chunk, and scale 80 was not used in the closed-loop rollouts. Binning clips inputs while FAST+ does not; 684 of 8,680 input values exceeded the nominal range. Vocabularies differ, and token counts are not bits or inference time. Mean MSE for released scale 10 was 0.000446; the nine-sample bin variant was 0.000593.
+
+**Limits and reproduce:** Twelve pairs from two tasks and one policy are exploratory, not evidence of improved success or generalization. Reproduction commands are in the [policy guide](../../experiments/docs/libero/libero-policy.md); [the notebook](../../experiments/libero/libero-multi-task.ipynb) shows videos and action differences. Saved rollouts and aggregate codec metrics are Git-ignored under `outputs/libero-varied/` and `outputs/libero-varied-codecs.json`.
+
+## 21 Nov 2026 — Offline 256-bin calibration on Object actions
+
+On 166 complete ten-step chunks saved from the 12 previously explored Object FAST+ rollouts, FAST+ reconstruction MSE at the released scale 10 averaged 0.000394; 256-bin encoding of all ten steps averaged 0.0000123, while encoding nine evenly spaced steps and interpolating the omitted step averaged 0.001520. After exploring scales on these same actions, scale 80 produced FAST+ MSE 0.0000120 and 33.10 tokens per chunk on average, compared with 70 full-rate bin tokens. The bin codecs clip to `[-1, 1]`, and the MSE includes clipping; FAST+ does not clip. This compares reconstructions of the same actions offline, not policy outcomes, and the token vocabularies differ. Scale 80 was selected on previously inspected data, so this is exploratory calibration, not a held-out result.
+
+Reproduce with the [policy guide](../../experiments/docs/libero/libero-policy.md); the aggregate output is Git-ignored at `outputs/libero-varied-bin-calibration.json`.
+
 ## 21 Nov 2026 — LIBERO Object tasks and seeds
 
 **Question:** Does the paired FAST+ result look similar across other objects and policy seeds? Repeat the same baseline and FAST+ procedure on LIBERO-Object tasks 0–2, initial states 0–1, and seeds 1–2: 12 pairs. These tasks use different objects in the same pick-and-place setting.

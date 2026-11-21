@@ -19,6 +19,7 @@ from smolvla.types import Obs
 MODEL_DIR = Path("models/pulsevla-libero")
 OUTPUT_DIR = Path("outputs/libero-paired")
 FAST_SOURCE_SHA256 = "6f021ca1f4c1b194ab6fa399d80baf3d642eadb17efb8f73301e4ac401522c20"
+SUITE_MAX_STEPS = {"libero_object": 280, "libero_spatial": 280, "libero_goal": 300}
 
 
 def load_fast_processor(model_dir):
@@ -77,14 +78,17 @@ def policy_observation(observation, task_description):
 def main():
     """Run a single fixed-initial-state episode and save its frames and outcome."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--max-steps", type=int, default=280)
+    parser.add_argument("--max-steps", type=int)
     parser.add_argument("--initial-state", type=int, default=0)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--task-id", type=int, default=0)
+    parser.add_argument("--suite", choices=tuple(SUITE_MAX_STEPS), default="libero_object")
     parser.add_argument("--codec", choices=("baseline", "fast"), default="baseline")
     parser.add_argument("--fast-model-dir", type=Path, default=Path("/tmp/fast-official-checkpoint"))
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
+    if args.max_steps is None:
+        args.max_steps = SUITE_MAX_STEPS[args.suite]
     if args.max_steps < 1:
         parser.error("--max-steps must be positive")
     if args.initial_state < 0:
@@ -99,7 +103,7 @@ def main():
     processor = SmolVLAProcessor(config, tokenizer, stats, device="cpu")
     torch.manual_seed(args.seed)
 
-    suite = benchmark.get_benchmark_dict()["libero_object"]()
+    suite = benchmark.get_benchmark_dict()[args.suite]()
     if not 0 <= args.task_id < suite.n_tasks:
         parser.error(f"--task-id must be between 0 and {suite.n_tasks - 1}")
     task = suite.get_task(args.task_id)
@@ -143,13 +147,14 @@ def main():
     finally:
         environment.close()
 
-    output_dir = args.output_dir / f"task-{args.task_id:02d}" / args.codec / f"state-{args.initial_state:02d}-seed-{args.seed}"
+    suite_dir = args.output_dir if args.suite == "libero_object" else args.output_dir / args.suite
+    output_dir = suite_dir / f"task-{args.task_id:02d}" / args.codec / f"state-{args.initial_state:02d}-seed-{args.seed}"
     output_dir.mkdir(parents=True, exist_ok=True)
     frames[0].save(output_dir / "rollout.gif", save_all=True, append_images=frames[1:], duration=100, loop=0)
     np.save(output_dir / "actions.npy", np.asarray(executed_actions))
     np.save(output_dir / "predicted_actions.npy", np.asarray(predicted_actions))
     errors = np.asarray(executed_actions) - np.asarray(predicted_actions)
-    result = {"suite": "libero_object", "task_id": args.task_id, "task": task.language, "initial_state": args.initial_state,
+    result = {"suite": args.suite, "task_id": args.task_id, "task": task.language, "initial_state": args.initial_state,
               "seed": args.seed, "codec": args.codec, "steps": len(frames), "max_steps": args.max_steps,
               "success": success, "action_mse": float(np.mean(errors ** 2)),
               "action_max_abs_error": float(np.max(np.abs(errors))),
