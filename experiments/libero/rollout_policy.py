@@ -39,9 +39,13 @@ def main():
     """Run a single fixed-initial-state episode and save its frames and outcome."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-steps", type=int, default=280)
+    parser.add_argument("--initial-state", type=int, default=0)
+    parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
     if args.max_steps < 1:
         parser.error("--max-steps must be positive")
+    if args.initial_state < 0:
+        parser.error("--initial-state must be nonnegative")
 
     config = load_smolvla_config(MODEL_DIR / "config.json")
     model = SmolVLA(config).float().eval()
@@ -49,7 +53,7 @@ def main():
     tokenizer = Tokenizer(str(MODEL_DIR / "tokenizer.json"), max_length=config.tokenizer_max_length)
     stats = load_lerobot_norm_stats(str(MODEL_DIR / "norm_stats.safetensors"))
     processor = SmolVLAProcessor(config, tokenizer, stats, device="cpu")
-    torch.manual_seed(1)
+    torch.manual_seed(args.seed)
 
     suite = benchmark.get_benchmark_dict()["libero_object"]()
     task = suite.get_task(0)
@@ -57,13 +61,16 @@ def main():
     state_path = Path(get_libero_path("init_states")) / task.problem_folder / task.init_states_file
     # LIBERO's fixed initial states include NumPy objects; load only the pinned source's file.
     initial_states = torch.load(state_path, weights_only=False)
+    if args.initial_state >= len(initial_states):
+        parser.error(f"--initial-state must be less than {len(initial_states)}")
     environment = OffScreenRenderEnv(bddl_file_name=str(task_path), camera_heights=256, camera_widths=256)
     frames = []
+    executed_actions = []
     success = False
     try:
-        environment.seed(1)
+        environment.seed(args.seed)
         environment.reset()
-        observation = environment.set_init_state(initial_states[0])
+        observation = environment.set_init_state(initial_states[args.initial_state])
         for _ in range(10):
             observation, _, _, _ = environment.step([0, 0, 0, 0, 0, 0, -1])
         print(f"Task: {task.language}", flush=True)
@@ -73,6 +80,7 @@ def main():
                 actions = processor.postprocess_action(model.predict_action_chunk(model_input)[:, :10])[0].numpy()
             for action in actions:
                 observation, _, _, _ = environment.step(action)
+                executed_actions.append(action.copy())
                 frames.append(Image.fromarray(np.ascontiguousarray(observation["agentview_image"][::-1, ::-1])))
                 success = bool(environment.check_success())
                 if success or len(frames) >= args.max_steps:
@@ -81,12 +89,14 @@ def main():
     finally:
         environment.close()
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    frames[0].save(OUTPUT_DIR / "rollout.gif", save_all=True, append_images=frames[1:], duration=100, loop=0)
-    result = {"suite": "libero_object", "task_id": 0, "task": task.language, "initial_state": 0,
-              "seed": 1, "steps": len(frames), "max_steps": args.max_steps, "success": success}
-    (OUTPUT_DIR / "result.json").write_text(json.dumps(result, indent=2) + "\n")
-    print(f"Saved rollout and result to {OUTPUT_DIR}")
+    output_dir = OUTPUT_DIR / f"state-{args.initial_state:02d}-seed-{args.seed}"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    frames[0].save(output_dir / "rollout.gif", save_all=True, append_images=frames[1:], duration=100, loop=0)
+    np.save(output_dir / "actions.npy", np.asarray(executed_actions))
+    result = {"suite": "libero_object", "task_id": 0, "task": task.language, "initial_state": args.initial_state,
+              "seed": args.seed, "steps": len(frames), "max_steps": args.max_steps, "success": success}
+    (output_dir / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(f"Saved rollout, actions, and result to {output_dir}")
 
 
 if __name__ == "__main__":

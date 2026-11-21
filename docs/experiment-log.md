@@ -2,6 +2,14 @@
 
 Keep one short entry per run or change of setup: date, question, data and split, settings, result, and limitation. Link code and raw results rather than duplicating them. Record failed or inconclusive attempts too.
 
+## 21 Nov 2026 — LIBERO policy baseline
+
+**Question:** Can our local policy adapter drive a LIBERO task? On LIBERO-Object task 0, PulseVLA-LIBERO used seed 1 and fixed initial states 0, 1, and 2. State 0 failed after 280 actions; states 1 and 2 succeeded after 145 and 149 actions. This is a three-episode integration check, not a reliable success rate or a FAST experiment.
+
+**Input check:** On 20 synthetic observations, our two camera tensors matched the pinned LeRobot [image preprocessing](https://github.com/huggingface/lerobot/blob/d1b1c5c8cff5e1f637495e1667a1d6c7c5258f3b/src/lerobot/envs/utils.py) and [LIBERO processor](https://github.com/huggingface/lerobot/blob/d1b1c5c8cff5e1f637495e1667a1d6c7c5258f3b/src/lerobot/processor/env_processor.py) exactly; state tensors matched within absolute tolerance 1e-6 and relative tolerance 1e-5. This checks preprocessing on synthetic inputs, not full evaluation equivalence.
+
+**Reproduce:** See the [policy guide](../experiments/docs/libero/libero-policy.md). Per-run GIFs, actions, and JSON are Git-ignored under `outputs/libero-policy/`; the [notebook](../experiments/libero/libero.ipynb) displays them. The community policy and macOS setup differ from the published reference evaluation.
+
 ## 21 Nov 2026 — DCT coefficients with and without BPE
 
 **Question:** How much does BPE shorten quantized DCT sequences, and does it change reconstruction?

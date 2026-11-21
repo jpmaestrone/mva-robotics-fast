@@ -22,4 +22,6 @@ LIBERO_CONFIG_PATH="$PWD/data/libero-config" PYTHONPATH="$PWD/data/libero:$PWD/m
   .venv-libero-policy/bin/python experiments/libero/rollout_policy.py
 ```
 
-See `outputs/libero-policy/rollout.gif` and `result.json`. The script uses task 0, fixed initial state 0, seed 1, and up to 280 actions, replanning every ten. Each run replaces these output files; `--max-steps 20` makes a shorter integration check. A single attempt is not a success-rate estimate. The custom observation adapter and macOS dependencies differ from the policy's published evaluation, so its reported benchmark numbers do not validate this setup.
+The script uses task 0, initial state 0, seed 1, and up to 280 actions, replanning every ten. Add `--initial-state 1` or `--initial-state 2` to try other fixed states; `--max-steps 20` makes a shorter check. Each state and seed has its own directory under `outputs/libero-policy/`, with a GIF, executed actions, and result JSON. Repeating the same state and seed replaces its files.
+
+Open the [LIBERO notebook](../../libero/libero.ipynb) to inspect saved episodes and actions. It uses the existing [ALOHA notebook environment](../aloha/aloha-setup.md); run the policy separately using the command above. A few attempts are not a success-rate estimate. The custom adapter and macOS dependencies differ from the policy's published evaluation, so its reported benchmark numbers do not validate this setup.
