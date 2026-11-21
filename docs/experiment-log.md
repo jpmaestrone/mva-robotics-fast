@@ -24,8 +24,18 @@ This measures codec compression, not policy performance or inference speed. Toke
 
 **Reproduce:** Follow the [experiment guide](../experiments/README.md). The [local run JSON](../outputs/bpe-ablation-validation/results.json) is Git-ignored; it records chunk metrics, quantiles, data and source hashes, package versions, and settings.
 
-**Next:** Plot per-episode token counts and gripper errors; then predefine a DCT-scale sweep on validation and assess abrupt transitions. Choose a new evaluation set before making a final generalization claim.
+**Next:** Compare the same protocol on an additional dataset. Choose a new evaluation set before making a final generalization claim.
 
 ## 21 Nov 2026 — Scale option check
 
 To check that changing a setting refits BPE and runs end to end, repeated the validation experiment with scale 8 and the same 1024-token vocabulary. It produced 51.98 mean tokens and normalized MSE 0.001287; all 40 coefficient round trips passed. This is a single exploratory configuration, not a rate–distortion sweep. Output: `/tmp/fast-bpe-scale8-20261121.json` (temporary).
+
+## 21 Nov 2026 — Validation rate–distortion and error analysis
+
+**Setup:** Same train and validation episodes, normalization, and clipping as above. Fit a dataset-specific BPE vocabulary of 1024 tokens for each DCT scale (3, 5, 8, 10, 15, 20). Compare against 256-bin interpolation at strides 1, 2, 4, 8, 12, 16, 25, and 49, always including the last frame. This is an exploratory validation sweep, inspired by paper Figure 12; these configurations were chosen after earlier validation results were seen.
+
+**Result:** At scale 10, FAST averaged 48.4 tokens and MSE 0.001246. Stride-25 binning used 42 tokens and MSE 0.007436; stride-16 used 70 tokens and MSE 0.003318. Token budgets and vocabularies differ. Full-rate binning achieved MSE 0.001108 at 700 tokens. Scale 8 produced more tokens than scale 10, despite more zeros; each scale has a separately learned vocabulary, so token count need not vary monotonically.
+
+Clipping alone has validation MSE 0.001103. It is a reference, not a value to subtract from reconstruction error. Mean FAST gripper MAE at scale 10 is 0.00746 left and 0.00983 right. The worst chunk, selected after inspecting validation (episode 44, frame 250), has FAST MSE 0.01267 and clipping-reference MSE 0.01281; the plotted largest-error dimension lies outside the normalization range. This example does not establish how FAST handles abrupt gripper transitions in general.
+
+[Rate–distortion plot](../outputs/aloha-analysis-validation-v2/rate_distortion.png) · [Histogram and per-episode errors](../outputs/aloha-analysis-validation-v2/validation_details.png) · [Worst chunk](../outputs/aloha-analysis-validation-v2/worst_chunk.png) · [Metrics and provenance](../outputs/aloha-analysis-validation-v2/results.json). Outputs are local and Git-ignored; run [the guide](../experiments/README.md) to regenerate them. Comparisons describe only five validation episodes and do not establish policy success or inference speed.
