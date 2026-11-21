@@ -9,3 +9,5 @@ Start with the [ALOHA setup](aloha/aloha-setup.md), then choose an experiment:
 Results and limitations are in the [experiment log](../../docs/experiment-log.md).
 
 The [ALOHA notebook](../aloha/aloha.ipynb) provides an interactive view of saved results.
+
+For a simulator-only check, see the [LIBERO setup](libero/libero-setup.md).
