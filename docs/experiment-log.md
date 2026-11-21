@@ -2,6 +2,22 @@
 
 Keep one short entry per run or change of setup: date, question, data and split, settings, result, and limitation. Link code and raw results rather than duplicating them. Record failed or inconclusive attempts too.
 
+## 21 Nov 2026 — Paired LIBERO FAST+ action round trips
+
+**Question:** What happens when a pretrained policy's actions are reconstructed with FAST+ before execution? On LIBERO-Object task 0, compare baseline and FAST+ using fixed initial states 0–4 and seed 1. PulseVLA predicts 50 actions; we encode the first 10 at FAST+ scale 10 and replan every 10. Actions use the nominal `[-1, 1]` control range as an identity scale, without clipping. This is a postprocessing experiment, not a FAST-trained policy.
+
+| Initial state | Baseline | FAST+ | FAST+ executed-action MSE |
+| --- | --- | --- | ---: |
+| 0 | failure, 280 steps | success, 261 steps | 0.000446 |
+| 1 | success, 145 steps | success, 145 steps | 0.000386 |
+| 2 | success, 149 steps | success, 145 steps | 0.000383 |
+| 3 | success, 145 steps | success, 142 steps | 0.000359 |
+| 4 | success, 142 steps | success, 165 steps | 0.000380 |
+
+For each pair, the first ten predicted actions matched exactly. FAST+ quantized coefficients were verified before decoding on every chunk. Per-run MSE compares the executed values with predictions from that same run; token counts include the full final chunk even if the episode ends early. Some predictions exceeded the nominal action range; the results record their count, and the simulator's controller applies its own limits. Subsequent policy observations and predictions can diverge across modes. Five states from one task and seed do not establish an effect on success, and this custom evaluation differs from the policy's published benchmark.
+
+**Reproduce:** See the [policy guide](../experiments/docs/libero/libero-policy.md). The [notebook](../experiments/libero/libero.ipynb) displays each pair; GIFs, predictions, executed actions, and metrics are Git-ignored under `outputs/libero-paired/`.
+
 ## 21 Nov 2026 — LIBERO policy baseline
 
 **Question:** Can our local policy adapter drive a LIBERO task? On LIBERO-Object task 0, PulseVLA-LIBERO used seed 1 and fixed initial states 0, 1, and 2. State 0 failed after 280 actions; states 1 and 2 succeeded after 145 and 149 actions. This is a three-episode integration check, not a reliable success rate or a FAST experiment.
