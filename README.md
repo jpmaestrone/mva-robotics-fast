@@ -5,7 +5,7 @@ Juan Pedro Maestrone and Pedro Pertusso · Poster: 3 December 2026
 Course project on [FAST: Efficient Action Tokenization for Vision-Language-Action Models](https://arxiv.org/abs/2501.09747). We study how action tokenization affects compression and reconstruction of robot trajectories.
 
 - [Paper notes](docs/reading-notes.md) and [project proposal](docs/project-plan.pdf)
-- [Experiment guide](experiments/README.md) and [experiment log](docs/experiment-log.md)
+- [Experiment guide](experiments/README.md) and [experiment log](docs/experiment-log/README.md)
 - [ALOHA codec results](results/aloha-codec-report.md)
 
 ## LLM use
