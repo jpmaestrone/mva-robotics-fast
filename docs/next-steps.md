@@ -2,6 +2,11 @@
 
 A working note for the next experiment. Update it as plans change; completed results belong in the [experiment log](experiment-log/README.md).
 
+## Poster and report
+
+- Prepare the poster for 3 December 2026: agree on the required format, create a template (HTML is an option), and select a small set of figures and claims supported by the experiment log. Leave time to rehearse.
+- Prepare the report due 18 December 2026 alongside the experiments: capture the question, protocol, results, limitations, and reproducibility details as they develop. Decide on the report format, location, and versioning; confirm the length and submission requirements.
+
 ## Codecs comparison in LIBERO
 
 Choose new initial states and seeds for the existing Spatial and Goal tasks before running. Compare paired rollouts with:
