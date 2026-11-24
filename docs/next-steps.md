@@ -22,14 +22,13 @@ Scale 80 was selected on previously inspected Object actions. The current scale-
 
 ## ALOHA insertion comparison
 
-Extend the cube-transfer codec comparison to LeRobot's simulated ALOHA insertion demonstrations:
+Completed the CPU-only comparison on the pinned LeRobot insertion and cube-transfer demonstrations. Released FAST+ at scale 10 averaged 40.38 tokens per insertion chunk and 47.50 per cube chunk, with normalized MSE of 0.001208 and 0.001246, respectively. The cube smoke check passed, and the full cube validation reproduced the previous per-chunk results. Insertion episodes 45–49 remain reserved for test. See the [ALOHA log](experiment-log/aloha.md#24-nov-2026--simulated-insertion-validation) and [run guide](../experiments/docs/aloha/aloha-codecs.md#simulated-insertion-validation).
 
-1. Inspect and pin the dataset revision, metadata, and action files. Check episode and frame boundaries before adapting the existing loader.
-2. Define episode splits; fit normalization and any BPE vocabulary on training episodes only. Use one-second chunks within episodes, consistent with cube transfer where appropriate.
-3. Run a small validation experiment and compare token counts, reconstruction errors, clipping, and gripper errors with cube transfer. Check that the original cube-transfer path still works.
-4. Record the data revision, splits, settings, results, limitations, and reproduction commands in the existing experiment documentation.
+1. Extend the validation comparison with the existing sweep's bin strides 16 and 25 (70 and 42 tokens per chunk). Run them on episodes 40–44 of both tasks. The closest baseline tested so far used 84 tokens per chunk, more than either FAST+ mean.
+2. Review per-episode normalized reconstruction error, clipping-only MSE, and left and right gripper error on validation. Fix the final codec settings and reporting metrics before opening the insertion test split. Keep normalization and any new vocabulary fitting on episodes 0–39.
+3. For the final offline comparison, enable insertion testing with the existing validation provenance check and run the fixed settings once on episodes 45–49. Report the five-episode sample and the difference in vocabulary sizes and token budgets. Use the existing cube-transfer validation as context, since its test episodes were already inspected.
 
-See the [ALOHA log](experiment-log/aloha.md) and [codec report](../results/aloha-codec-report.md) for the existing comparison. The spline prediction pilot is separate work and remains in a Git stash.
+The spline prediction pilot remains in a Git stash.
 
 ## Optional: SmolVLA on SSP Cloud
 
