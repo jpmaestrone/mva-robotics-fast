@@ -24,11 +24,10 @@ Scale 80 was selected on previously inspected Object actions. The current scale-
 
 Completed the CPU-only comparison on the pinned LeRobot insertion and cube-transfer demonstrations. Released FAST+ at scale 10 averaged 40.38 tokens per insertion chunk and 47.50 per cube chunk, with normalized MSE of 0.001208 and 0.001246, respectively. The cube smoke check passed, and the full cube validation reproduced the previous per-chunk results. Insertion episodes 45–49 remain reserved for test. See the [ALOHA log](experiment-log/aloha.md#24-nov-2026--simulated-insertion-validation) and [run guide](../experiments/docs/aloha/aloha-codecs.md#simulated-insertion-validation).
 
-1. Extend the validation comparison with the existing sweep's bin strides 16 and 25 (70 and 42 tokens per chunk). Run them on episodes 40–44 of both tasks. The closest baseline tested so far used 84 tokens per chunk, more than either FAST+ mean.
-2. Review per-episode normalized reconstruction error, clipping-only MSE, and left and right gripper error on validation. Fix the final codec settings and reporting metrics before opening the insertion test split. Keep normalization and any new vocabulary fitting on episodes 0–39.
-3. For the final offline comparison, enable insertion testing with the existing validation provenance check and run the fixed settings once on episodes 45–49. Report the five-episode sample and the difference in vocabulary sizes and token budgets. Use the existing cube-transfer validation as context, since its test episodes were already inspected.
+The follow-up validation added bin strides 16 and 25. Stride 25 used 42 tokens per chunk, the closest tested baseline on both tasks. FAST+ had lower normalized MSE and left and right gripper MAE than both new baselines in every validation episode. See the [follow-up results](experiment-log/aloha.md#25-nov-2026--closer-token-budget-validation).
 
-The spline prediction pilot remains in a Git stash.
+1. Before opening the insertion test split, fix the final codec settings and reporting metrics using the validation results. Use stride 25 as the candidate close-token baseline alongside released FAST+ at scale 10 and full-rate 256-bin encoding. Keep normalization and any new vocabulary fitting on episodes 0–39.
+2. Enable insertion testing with the existing validation provenance check and run the fixed settings once on episodes 45–49 for the final offline comparison. Report token counts, normalized MSE, clipping-only MSE, and separate left and right gripper MAE by episode. Record the five-episode sample and the difference in vocabulary sizes and token budgets. Use the existing cube-transfer validation as context, since its test episodes were already inspected.
 
 ## Optional: SmolVLA on SSP Cloud
 

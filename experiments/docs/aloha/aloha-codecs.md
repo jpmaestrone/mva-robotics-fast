@@ -42,3 +42,16 @@ run_dir=outputs/aloha-insertion-comparison-2026-11-24
 The full validations use 50 insertion chunks and 40 cube-transfer chunks. The smoke check uses the first chunk of each cube validation episode. Each command writes a `validation.json` with file hashes, splits, training quantiles, per-chunk measurements, clipping fractions and reference MSE, and per-gripper MAE and MSE.
 
 Released FAST+ at scale 10 averaged 40.38 tokens per insertion chunk and 47.50 per cube chunk, with normalized MSE 0.001208 and 0.001246, respectively. The closest tested bin stride was 12 at 84 tokens per chunk on both tasks. Each task uses its own training quantiles, and the validation samples come from five episodes per task. See the full results and limits in the [experiment log](../../../docs/experiment-log/aloha.md#24-nov-2026--simulated-insertion-validation).
+
+### Closer token-budget validation
+
+Add `--include-coarser-bins` to evaluate strides 16 and 25 alongside the original five bin strides. These use 70 and 42 tokens per chunk, respectively, with the final frame included. Use the same environment variables and pinned data as above.
+
+```sh
+run_dir=outputs/aloha-insertion-comparison-2026-11-25
+.venv-aloha/bin/python experiments/aloha/compare_aloha_codecs.py --dataset insertion --split validation --include-coarser-bins --output-dir "$run_dir/insertion"
+.venv-aloha/bin/python experiments/aloha/compare_aloha_codecs.py --split validation --include-coarser-bins --output-dir "$run_dir/cube-transfer"
+.venv-aloha/bin/python experiments/aloha/compare_aloha_codecs.py --split validation --max-chunks-per-episode 1 --output-dir "$run_dir/cube-smoke"
+```
+
+The notebook reads the two full validation JSON files from this directory. If you use a different output path, update `run` in its validation cell. Each JSON records the evaluated strides, per-episode clipping-only MSE under `clipping.reference_mse_by_episode`, and per-episode gripper MAE and MSE under `summary.<method>.episodes`. See the [follow-up results](../../../docs/experiment-log/aloha.md#25-nov-2026--closer-token-budget-validation).

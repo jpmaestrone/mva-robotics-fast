@@ -25,6 +25,7 @@ DATASETS = {
 PROCESSOR_REVISION = "ec4d7aa71691cac0b8bed6942be45684db2110f4"
 SPLITS = {"train": range(0, 40), "validation": range(40, 45), "test": range(45, 50)}
 STRIDES = (1, 2, 4, 8, 12)
+COARSER_STRIDES = (16, 25)
 HORIZON = 50
 DIMENSIONS = 14
 GRIPPER_INDICES = {"left_gripper": 6, "right_gripper": 13}
@@ -164,6 +165,17 @@ def error_metrics(original, reconstructed, scale):
     }
 
 
+def mean_gripper_errors(chunks):
+    """Average each gripper's normalized reconstruction errors over equal-length chunks."""
+    return {
+        name: {
+            metric: float(np.mean([chunk[f"per_dimension_{metric}"][index] for chunk in chunks]))
+            for metric in ("mse", "mae")
+        }
+        for name, index in GRIPPER_INDICES.items()
+    }
+
+
 def summarize(records):
     """Summarize chunk metrics and retain episode-level means for uncertainty."""
     result = {}
@@ -177,19 +189,14 @@ def summarize(records):
                 key: float(np.mean([item[key] for item in group]))
                 for key in ("tokens", "mse", "mae", "max_abs", "raw_mse", "raw_mae", "raw_max_abs")
             }
+            episode_summaries[str(episode)]["grippers"] = mean_gripper_errors(group)
         result[method] = {
             "tokens_mean": float(np.mean(tokens)), "tokens_median": float(np.median(tokens)),
             "tokens_p90": float(np.percentile(tokens, 90)),
             "mse": float(np.mean([chunk["mse"] for chunk in chunks])),
             "mae": float(np.mean([chunk["mae"] for chunk in chunks])),
             "max_abs": float(max(chunk["max_abs"] for chunk in chunks)),
-            "grippers": {
-                name: {
-                    metric: float(np.mean([chunk[f"per_dimension_{metric}"][index] for chunk in chunks]))
-                    for metric in ("mse", "mae")
-                }
-                for name, index in GRIPPER_INDICES.items()
-            },
+            "grippers": mean_gripper_errors(chunks),
             "episode_mean_mse_sd": float(np.std([episode["mse"] for episode in episode_summaries.values()], ddof=1)) if len(episode_summaries) > 1 else None,
             "episode_mean_mae_sd": float(np.std([episode["mae"] for episode in episode_summaries.values()], ddof=1)) if len(episode_summaries) > 1 else None,
             "episodes": episode_summaries,
@@ -236,12 +243,16 @@ def main():
     parser.add_argument("--split", choices=("validation", "test"), required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--max-chunks-per-episode", type=int)
+    parser.add_argument("--include-coarser-bins", action="store_true",
+                        help="Include bin strides 16 and 25 in validation")
     parser.add_argument("--validation-results", type=Path)
     args = parser.parse_args()
     if args.dataset == "insertion" and args.split == "test":
         parser.error("insertion currently supports validation only")
     if args.max_chunks_per_episode is not None and (args.max_chunks_per_episode < 1 or args.split != "validation"):
         parser.error("--max-chunks-per-episode must be positive and is validation-only")
+    if args.include_coarser_bins and args.split != "validation":
+        parser.error("--include-coarser-bins is validation-only")
     if args.split == "test" and not args.validation_results:
         parser.error("test requires --validation-results from a complete validation run")
     dataset_name, dataset_revision, episode_length = DATASETS[args.dataset]
@@ -267,6 +278,7 @@ def main():
     model_hashes = {path.name: digest(path) for path in sorted(args.model_dir.iterdir()) if path.is_file()}
     package_versions = {name: __import__(name).__version__ for name in ("numpy", "scipy", "pyarrow", "transformers", "tokenizers", "matplotlib")}
     selected_stride = None
+    strides = STRIDES + COARSER_STRIDES if args.include_coarser_bins else STRIDES
     if args.split == "test":
         validation = json.loads(args.validation_results.read_text())
         if (validation["split"] != "validation" or validation["max_chunks_per_episode"] is not None
@@ -277,23 +289,25 @@ def main():
                 or validation["script_sha256"] != digest(Path(__file__))):
             raise ValueError("Validation provenance does not match this complete test run")
         selected_stride = validation["selected_stride"]
-        if selected_stride not in STRIDES:
+        if selected_stride not in STRIDES + COARSER_STRIDES or selected_stride not in validation.get("bin_strides", []):
             raise ValueError("Invalid validation-selected stride")
-    strides = STRIDES if args.split == "validation" else tuple(sorted({1, selected_stride}))
+        strides = tuple(sorted({1, selected_stride}))
     records, examples = [], {}
     outside_count = np.zeros(DIMENSIONS, dtype=np.int64)
     clipping_squared_error = 0.0
+    clipping_mse_by_episode = {}
     for episode in SPLITS[args.split]:
         episode_actions = episodes[episode]
         chunks = len(episode_actions) // HORIZON
         if args.max_chunks_per_episode is not None:
             chunks = min(chunks, args.max_chunks_per_episode)
+        episode_clipping_squared_error = 0.0
         for chunk_index in range(chunks):
             raw = episode_actions[chunk_index * HORIZON:(chunk_index + 1) * HORIZON]
             normalized = (raw - midpoint) / scale
             outside_count += np.sum(np.abs(normalized) > 1, axis=0)
             clipped = np.clip(normalized, -1, 1)
-            clipping_squared_error += np.sum((clipped - normalized) ** 2)
+            episode_clipping_squared_error += np.sum((clipped - normalized) ** 2)
             fast, token_count = fast_reconstruct(processor, clipped)
             methods = {"fast": {"tokens": token_count, **error_metrics(normalized, fast, scale)}}
             reconstructions = {"original": normalized, "fast": fast}
@@ -305,10 +319,12 @@ def main():
             records.append({"episode": episode, "start_frame": chunk_index * HORIZON, "methods": methods})
             if not examples:
                 examples = reconstructions
+        clipping_mse_by_episode[str(episode)] = float(episode_clipping_squared_error / (chunks * HORIZON * DIMENSIONS))
+        clipping_squared_error += episode_clipping_squared_error
     summary = summarize(records)
     if args.split == "validation":
         fast_mean = summary["fast"]["tokens_mean"]
-        selected_stride = min(STRIDES, key=lambda stride: (abs(summary[f"bins_stride_{stride}"]["tokens_mean"] - fast_mean), stride))
+        selected_stride = min(strides, key=lambda stride: (abs(summary[f"bins_stride_{stride}"]["tokens_mean"] - fast_mean), stride))
     names = json.loads((args.data_dir / "meta/info.json").read_text())["features"]["action"]["names"]["motors"]
     git_revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     git_status = subprocess.check_output(["git", "status", "--short"], text=True).strip()
@@ -332,8 +348,10 @@ def main():
             "fraction": float(outside_count.sum() / (value_count * DIMENSIONS)),
             "fraction_per_dimension": (outside_count / value_count).tolist(),
             "reference_mse": float(clipping_squared_error / (value_count * DIMENSIONS)),
+            "reference_mse_by_episode": clipping_mse_by_episode,
         },
         "fast": {"scale": processor.scale, "vocab_size": processor.vocab_size, "vocabulary": "released FAST+"},
+        "bin_strides": list(strides),
         "selected_stride": selected_stride, "selection_rule": "closest validation mean token count to FAST; ties choose smaller stride",
         "baseline": "256 endpoint levels; sample stride and final frame, linearly interpolate",
         "summary": summary, "chunks": records,

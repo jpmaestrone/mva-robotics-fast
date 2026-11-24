@@ -60,3 +60,35 @@ FAST+ passed the coefficient round-trip check for every chunk. The default cube-
 Each validation sample covers five episodes. Separate training quantiles make the normalized errors relative to each task's action ranges. Stride 12 was the closest tested bin baseline by mean tokens for both tasks, with an unequal token budget and a different vocabulary size. Token counts alone do not measure bit rate or runtime. FAST+ may have seen ALOHA data during pretraining, and overlap with these demonstrations is unknown. This comparison measures offline compression and reconstruction. The insertion test split is reserved for later work, and policy success was outside the experiment.
 
 **Reproduce.** Use the download and run commands in the [codec guide](../../experiments/docs/aloha/aloha-codecs.md#simulated-insertion-validation). Local outputs are Git-ignored. [Insertion validation](../../outputs/aloha-insertion-comparison-2026-11-24/insertion/validation.json) · [Cube validation](../../outputs/aloha-insertion-comparison-2026-11-24/cube-transfer/validation.json) · [Cube smoke](../../outputs/aloha-insertion-comparison-2026-11-24/cube-smoke/validation.json).
+
+## 25 Nov 2026 — Closer token-budget validation
+
+Added 256-bin strides 16 and 25 to the pinned CPU validation runs using `--include-coarser-bins`. Both tasks used the same training quantiles, released FAST+ at scale 10, and the same 50 insertion and 40 cube chunks from episodes 40–44 as the first run. The earlier per-chunk codec metrics reproduced exactly. The default five-chunk cube smoke check also reproduced its earlier metrics.
+
+| Task | Codec | Mean tokens | Normalized MSE | Left gripper MAE | Right gripper MAE |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Insertion | FAST+ | 40.38 | 0.001208 | 0.00599 | 0.00719 |
+| Insertion | Bins, stride 16 | 70 | 0.002449 | 0.01944 | 0.01806 |
+| Insertion | Bins, stride 25 | 42 | 0.005474 | 0.04258 | 0.03563 |
+| Cube transfer | FAST+ | 47.50 | 0.001246 | 0.00746 | 0.00983 |
+| Cube transfer | Bins, stride 16 | 70 | 0.003318 | 0.02376 | 0.03759 |
+| Cube transfer | Bins, stride 25 | 42 | 0.007436 | 0.04729 | 0.07031 |
+
+| Task | Episode | Clipping-only MSE | FAST+ MSE | Stride-16 MSE | Stride-25 MSE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Insertion | 40 | 0.000062 | 0.000172 | 0.001047 | 0.003803 |
+| Insertion | 41 | 0.000097 | 0.000192 | 0.001349 | 0.005362 |
+| Insertion | 42 | 0.000368 | 0.000482 | 0.002269 | 0.004308 |
+| Insertion | 43 | 0.005063 | 0.005041 | 0.006690 | 0.010473 |
+| Insertion | 44 | 0.000038 | 0.000152 | 0.000892 | 0.003426 |
+| Cube transfer | 40 | 0.000654 | 0.000783 | 0.002969 | 0.006358 |
+| Cube transfer | 41 | 0.000062 | 0.000207 | 0.002053 | 0.006048 |
+| Cube transfer | 42 | 0.000006 | 0.000163 | 0.002675 | 0.007650 |
+| Cube transfer | 43 | 0.000176 | 0.000315 | 0.002872 | 0.006891 |
+| Cube transfer | 44 | 0.004616 | 0.004762 | 0.006020 | 0.010231 |
+
+Stride 25 was closest to the FAST+ mean token count on both tasks. FAST+ had lower normalized MSE and lower MAE for each gripper than both new baselines in all ten validation episodes. This held in the episodes that dominated clipping error and in the other validation episodes. The clipping-only MSE is a reference for each episode. FAST+ can reconstruct values outside the clipped range, which helps explain why its MSE can fall slightly below that reference, as in insertion episode 43.
+
+The comparison uses five episodes per task, separately fitted quantiles, and different vocabulary sizes. At stride 25 the token counts are close and still differ, with insertion FAST+ averaging 1.62 fewer tokens and cube FAST+ averaging 5.50 more. Insertion test episodes 45–49 remain reserved for a final offline run.
+
+**Reproduce.** Follow the [closer token-budget commands](../../experiments/docs/aloha/aloha-codecs.md#closer-token-budget-validation). The local JSON files include per-episode gripper errors for all methods. [Insertion validation](../../outputs/aloha-insertion-comparison-2026-11-25/insertion/validation.json) · [Cube validation](../../outputs/aloha-insertion-comparison-2026-11-25/cube-transfer/validation.json) · [Cube smoke](../../outputs/aloha-insertion-comparison-2026-11-25/cube-smoke/validation.json).
