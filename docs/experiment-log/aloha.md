@@ -92,3 +92,27 @@ Stride 25 was closest to the FAST+ mean token count on both tasks. FAST+ had low
 The comparison uses five episodes per task, separately fitted quantiles, and different vocabulary sizes. At stride 25 the token counts are close and still differ, with insertion FAST+ averaging 1.62 fewer tokens and cube FAST+ averaging 5.50 more. Insertion test episodes 45–49 remain reserved for a final offline run.
 
 **Reproduce.** Follow the [closer token-budget commands](../../experiments/docs/aloha/aloha-codecs.md#closer-token-budget-validation). The local JSON files include per-episode gripper errors for all methods. [Insertion validation](../../outputs/aloha-insertion-comparison-2026-11-25/insertion/validation.json) · [Cube validation](../../outputs/aloha-insertion-comparison-2026-11-25/cube-transfer/validation.json) · [Cube smoke](../../outputs/aloha-insertion-comparison-2026-11-25/cube-smoke/validation.json).
+
+## 25 Nov 2026 — Held-out insertion evaluation
+
+Fixed the codecs and metrics in the [run guide](../../experiments/docs/aloha/aloha-codecs.md#held-out-insertion-evaluation) before decoding the test actions. The updated script reproduced all 50 validation chunks and selected stride 25. The CPU test then evaluated 50 nonoverlapping 50-frame chunks in episodes 45–49 once, with the same pinned insertion dataset, checkpoint, clipping, and quantiles fitted on episodes 0–39.
+
+| Codec | Mean tokens per chunk | Normalized MSE | Left gripper MAE | Right gripper MAE |
+| --- | ---: | ---: | ---: | ---: |
+| FAST+ at scale 10 | 37.22 | 0.000393 | 0.00518 | 0.00787 |
+| 256-bin, stride 25 | 42 | 0.004942 | 0.04275 | 0.03735 |
+| 256-bin, full rate | 700 | 0.000316 | 0.00160 | 0.00197 |
+
+Clipping affected 1.80% of normalized values (630 of 35,000). Clipping-only MSE was 0.000311. The per-episode table shows mean tokens, normalized MSE, and left/right gripper MAE for each codec. MSE uses the pre-clipping normalized actions as the reference.
+
+| Episode | Clipping-only MSE | FAST+ tokens; MSE; gripper MAE | Stride-25 tokens; MSE; gripper MAE | Full-rate tokens; MSE; gripper MAE |
+| --- | ---: | --- | --- | --- |
+| 45 | 0.000000 | 35.00; 0.000098; 0.00543 / 0.00944 | 42; 0.004616; 0.04566 / 0.03814 | 700; 0.000005; 0.00191 / 0.00239 |
+| 46 | 0.000174 | 37.50; 0.000254; 0.00624 / 0.00878 | 42; 0.003939; 0.04001 / 0.03510 | 700; 0.000179; 0.00085 / 0.00153 |
+| 47 | 0.000996 | 34.70; 0.001047; 0.00579 / 0.00558 | 42; 0.004991; 0.05053 / 0.03319 | 700; 0.001001; 0.00154 / 0.00183 |
+| 48 | 0.000308 | 40.80; 0.000395; 0.00448 / 0.00868 | 42; 0.006053; 0.03982 / 0.04377 | 700; 0.000313; 0.00080 / 0.00203 |
+| 49 | 0.000075 | 38.10; 0.000173; 0.00393 / 0.00689 | 42; 0.005111; 0.03772 / 0.03652 | 700; 0.000080; 0.00290 / 0.00208 |
+
+FAST+ had about 92% lower normalized MSE than stride-25 binning overall, and lower MSE and both gripper errors in every test episode. Full-rate binning gave the lowest errors at 700 tokens per chunk. Cube-transfer validation showed the same ordering for these three codecs. That comparison is descriptive because each task uses separately fitted quantiles and the cube results are from validation. The insertion test covers five episodes and uses unequal token budgets and vocabularies. FAST+ pretraining overlap with the held-out demonstrations is unknown. These results describe offline reconstruction and compression only.
+
+**Outputs.** The [test JSON](../../outputs/aloha-insertion-held-out/test.json) links to the matching [validation JSON](../../outputs/aloha-insertion-held-out/validation.json) by SHA-256. The [per-chunk plot](../../outputs/aloha-insertion-held-out/rate_distortion.png) and [first-chunk trajectories](../../outputs/aloha-insertion-held-out/trajectories.png) are local and Git-ignored.

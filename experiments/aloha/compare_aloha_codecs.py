@@ -26,6 +26,7 @@ PROCESSOR_REVISION = "ec4d7aa71691cac0b8bed6942be45684db2110f4"
 SPLITS = {"train": range(0, 40), "validation": range(40, 45), "test": range(45, 50)}
 STRIDES = (1, 2, 4, 8, 12)
 COARSER_STRIDES = (16, 25)
+INSERTION_TEST_STRIDE = 25
 HORIZON = 50
 DIMENSIONS = 14
 GRIPPER_INDICES = {"left_gripper": 6, "right_gripper": 13}
@@ -37,12 +38,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def load_episodes(data_dir, *, dataset="cube-transfer"):
-    """Verify the pinned layouts and load actions, leaving insertion test actions unread."""
+def load_episodes(data_dir, *, dataset="cube-transfer", include_insertion_test=False):
+    """Verify shard boundaries and decode insertion test actions only when requested."""
     _, _, episode_length = DATASETS[dataset]
     episode_count = SPLITS["test"].stop
     data_end = episode_count * episode_length
-    action_end = SPLITS["validation"].stop * episode_length if dataset == "insertion" else data_end
+    insertion_test_start = SPLITS["test"].start * episode_length if dataset == "insertion" else data_end
+    action_end = data_end if include_insertion_test else insertion_test_start
     info = json.loads((data_dir / "meta/info.json").read_text())
     action = info["features"]["action"]
     names = action["names"]["motors"]
@@ -79,7 +81,8 @@ def load_episodes(data_dir, *, dataset="cube-transfer"):
         bounds = shard.read(columns=list(columns))
         last_index = first_index + bounds.num_rows
         if (not bounds.num_rows or last_index > data_end or last_index % episode_length
-                or first_index < action_end < last_index or any(column.null_count for column in bounds.columns)):
+                or first_index < insertion_test_start < last_index
+                or any(column.null_count for column in bounds.columns)):
             raise ValueError(f"Unexpected number of rows, split boundary, or null values in {path}")
         indices = np.arange(first_index, last_index)
         frames = indices % episode_length
@@ -247,8 +250,6 @@ def main():
                         help="Include bin strides 16 and 25 in validation")
     parser.add_argument("--validation-results", type=Path)
     args = parser.parse_args()
-    if args.dataset == "insertion" and args.split == "test":
-        parser.error("insertion currently supports validation only")
     if args.max_chunks_per_episode is not None and (args.max_chunks_per_episode < 1 or args.split != "validation"):
         parser.error("--max-chunks-per-episode must be positive and is validation-only")
     if args.include_coarser_bins and args.split != "validation":
@@ -277,11 +278,15 @@ def main():
     metadata_hashes = {str(path): digest(path) for path in metadata_paths}
     model_hashes = {path.name: digest(path) for path in sorted(args.model_dir.iterdir()) if path.is_file()}
     package_versions = {name: __import__(name).__version__ for name in ("numpy", "scipy", "pyarrow", "transformers", "tokenizers", "matplotlib")}
+    episode_split = {name: list(episodes_range) for name, episodes_range in SPLITS.items()}
     selected_stride = None
+    validation_results_sha256 = None
     strides = STRIDES + COARSER_STRIDES if args.include_coarser_bins else STRIDES
     if args.split == "test":
-        validation = json.loads(args.validation_results.read_text())
+        validation_bytes = args.validation_results.read_bytes()
+        validation = json.loads(validation_bytes)
         if (validation["split"] != "validation" or validation["max_chunks_per_episode"] is not None
+                or validation["episode_split"] != episode_split
                 or validation["dataset_revision"] != dataset_revision or validation.get("metadata_sha256") != metadata_hashes
                 or validation["data_sha256"] != file_hashes or validation["processor_source_sha256"] != source_hash
                 or validation["processor_files_sha256"] != model_hashes or validation["package_versions"] != package_versions
@@ -291,6 +296,12 @@ def main():
         selected_stride = validation["selected_stride"]
         if selected_stride not in STRIDES + COARSER_STRIDES or selected_stride not in validation.get("bin_strides", []):
             raise ValueError("Invalid validation-selected stride")
+        if args.dataset == "insertion":
+            if (validation["bin_strides"] != list(STRIDES + COARSER_STRIDES)
+                    or selected_stride != INSERTION_TEST_STRIDE):
+                raise ValueError("Insertion test requires complete closer token-budget validation selecting stride 25")
+            episodes, _ = load_episodes(args.data_dir, dataset=args.dataset, include_insertion_test=True)
+        validation_results_sha256 = hashlib.sha256(validation_bytes).hexdigest()
         strides = tuple(sorted({1, selected_stride}))
     records, examples = [], {}
     outside_count = np.zeros(DIMENSIONS, dtype=np.int64)
@@ -337,7 +348,8 @@ def main():
         "script_sha256": digest(Path(__file__)), "git_revision": git_revision, "git_status": git_status,
         "python": sys.version, "platform": platform.platform(),
         "package_versions": package_versions,
-        "split": args.split, "episode_split": {name: list(episodes_range) for name, episodes_range in SPLITS.items()},
+        "split": args.split, "episode_split": episode_split,
+        "validation_results_sha256": validation_results_sha256,
         "max_chunks_per_episode": args.max_chunks_per_episode,
         "episode_lengths": {str(episode): episode_length for episode in range(SPLITS["test"].stop)},
         "action_episodes_loaded": sorted(episodes),

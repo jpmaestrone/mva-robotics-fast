@@ -26,7 +26,7 @@ for file in meta/info.json meta/episodes/chunk-000/file-000.parquet \
 done
 ```
 
-Both datasets use episodes 0–39 for fitting the 1st and 99th percentiles and episodes 40–44 for validation. Episodes 45–49 are the test split. For insertion the loader checks boundary columns for all shards and leaves the test action column unread. The test CLI is available for cube transfer. Each chunk has 50 consecutive frames at 50 Hz and stays within one episode. Gripper indices are 6 (left) and 13 (right), zero-based.
+Both datasets use episodes 0–39 for fitting the 1st and 99th percentiles and episodes 40–44 for validation. Episodes 45–49 are the test split. Insertion validation checks boundary columns for all shards and leaves the test action column undecoded. Each chunk has 50 consecutive frames at 50 Hz and stays within one episode. Gripper indices are 6 (left) and 13 (right), zero-based.
 
 Run the validation and smoke checks on CPU. Set `run_dir` to a fresh directory for each run. Omitting `--dataset` uses cube transfer at revision `6a43d500f101255823a9d2b9dc244eeb01a2cd31`.
 
@@ -55,3 +55,19 @@ run_dir=outputs/aloha-insertion-comparison-2026-11-25
 ```
 
 The notebook reads the two full validation JSON files from this directory. If you use a different output path, update `run` in its validation cell. Each JSON records the evaluated strides, per-episode clipping-only MSE under `clipping.reference_mse_by_episode`, and per-episode gripper MAE and MSE under `summary.<method>.episodes`. See the [follow-up results](../../../docs/experiment-log/aloha.md#25-nov-2026--closer-token-budget-validation).
+
+### Held-out insertion evaluation
+
+The test protocol fixes released FAST+ at scale 10, stride-25 256-bin encoding (42 tokens per chunk), and full-rate 256-bin encoding (700 tokens per chunk). Stride 25 was selected using the mean FAST+ token count on insertion validation. Use the pinned dataset and processor above, the insertion quantiles fitted on episodes 0–39, and the same clipping and nonoverlapping 50-frame chunks. Evaluate all 50 chunks from insertion episodes 45–49.
+
+The primary error metric is normalized reconstruction MSE against the pre-clipping actions. Report mean tokens, clipping-only MSE, and left and right gripper MAE alongside it, overall and by episode. Use cube-transfer validation as context. Each task uses its own training quantiles, and the experiment measures offline action reconstruction on a small episode sample.
+
+Run complete insertion validation with the current script first. The test command checks the dataset, checkpoint, script, package versions, training quantiles, and validation stride before decoding the held-out actions. Use the same offline environment variables as above.
+
+```sh
+run_dir=outputs/aloha-insertion-held-out
+.venv-aloha/bin/python experiments/aloha/compare_aloha_codecs.py --dataset insertion --split validation --include-coarser-bins --output-dir "$run_dir"
+.venv-aloha/bin/python experiments/aloha/compare_aloha_codecs.py --dataset insertion --split test --validation-results "$run_dir/validation.json" --output-dir "$run_dir"
+```
+
+The notebook's held-out section reads `$run_dir/test.json`. The same directory holds the per-chunk rate–distortion plot, first-chunk trajectories, and the test metrics table. See the [held-out results](../../../docs/experiment-log/aloha.md#25-nov-2026--held-out-insertion-evaluation).
