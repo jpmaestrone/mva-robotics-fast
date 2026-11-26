@@ -100,3 +100,20 @@ The pinned SO100 action Parquet at revision `728583b5eaf9e739a7f119e2def466fa1d5
 | Fine-tuned | 0–100 | 589 | 283.1 | 0.003047 | 288 | 0.004074 |
 
 Bits are fixed-width estimates. For each row, the binning baseline is the closest mean bit count among 192, 240, 288, and 336 bits. The full training range gave the lowest overall FAST+ MSE in this sweep, while fine-tuned FAST+ gripper MSE rose from 0.000805 to 0.000913. The full range still clips 273 recorded action values, all on wrist roll. It clips 259 fine-tuned wrist-roll values and 330 values across shoulder lift, elbow flex, and gripper. The same evaluation predictions were used throughout, so these results describe sensitivity to the bounds.
+
+### Preserving actions outside the training range
+
+We kept the training min–max bounds and the same 30 predictions per policy. The side stream stores a one-byte count and three bytes per out-of-range value: its flattened index and its normalized value as float16. The decoder restores those values after reconstructing the clipped chunk. FAST+ core size includes a one-byte token count and padding for packing 11-bit token IDs into bytes. Binning uses fixed frame schedules matched to the mean FAST+ budgets, so no frame indices are sent for those schedules.
+
+| Policy | Codec | Mean total bits | Normalized MSE | Gripper MSE |
+| --- | --- | ---: | ---: | ---: |
+| Base | FAST+ with clipping | 321.3 | 0.001562 | 0.000800 |
+| Base | FAST+ with side stream | 430.1 | 0.000666 | 0.000800 |
+| Base | Binning with clipping, near 430 bits | 432 | 0.002349 | 0.005094 |
+| Base | Binning with the same side stream | 444.8 | 0.001903 | 0.006771 |
+| Fine-tuned | FAST+ with clipping | 295.2 | 0.003047 | 0.000913 |
+| Fine-tuned | FAST+ with side stream | 774.4 | 0.000692 | 0.000702 |
+| Fine-tuned | Binning with clipping, near 774 bits | 768 | 0.003006 | 0.001680 |
+| Fine-tuned | Binning with the same side stream | 767.2 | 0.001635 | 0.003870 |
+
+The fine-tuned side stream reduced FAST+ overall MSE by 77% and gripper MSE by 23%, while adding 479.2 bits per chunk on average. With the same side stream, FAST+ gave lower overall and gripper MSE in all ten episode averages than binning. Grouping consecutive values from each joint into runs with two-byte headers would reduce the fine-tuned side stream to an estimated 369.1 bits, for 664.3 bits total. That estimate still charges 16 bits per stored value. We measured reconstruction with the per-value format and estimated the grouped format's size.

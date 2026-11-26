@@ -10,6 +10,7 @@ from transformers import AutoProcessor
 
 from experiments.aloha.compare_aloha_codecs import bin_reconstruct, digest, fast_reconstruct
 from experiments.aloha.smoke_fast import OFFICIAL_PROCESSOR_SHA256
+from experiments.smolvla.overflow import compare_overflow
 
 
 def fit_bounds(action_path, train_episodes, eval_episodes, quantiles, reference_bounds):
@@ -49,6 +50,7 @@ def main():
     parser.add_argument("--model-dir", type=Path, default=Path("/tmp/fast-official-checkpoint"))
     parser.add_argument("--training-actions", type=Path, help="Pinned SO100 action Parquet for refitting bounds")
     parser.add_argument("--quantiles", nargs=2, type=float, metavar=("LOW", "HIGH"), help="Bound percentiles")
+    parser.add_argument("--preserve-clipped", action="store_true", help="Compare an overflow side stream")
     args = parser.parse_args()
     if (args.training_actions is None) != (args.quantiles is None):
         parser.error("--training-actions and --quantiles must be used together")
@@ -93,10 +95,13 @@ def main():
     normalized = 2 * (chunks - low) / width - 1
     clipped = np.clip(normalized, -1, 1)
     clipping_mask = np.abs(normalized) > 1
+    fast_results = [fast_reconstruct(processor, chunk) for chunk in clipped]
     records = []
-    for episode, original, bounded, outside in zip(episodes, normalized, clipped, clipping_mask, strict=True):
+    for episode, original, bounded, outside, fast in zip(
+        episodes, normalized, clipped, clipping_mask, fast_results, strict=True,
+    ):
         reconstructions = {
-            "fast_plus": fast_reconstruct(processor, bounded),
+            "fast_plus": fast,
             "bins_full_rate": bin_reconstruct(bounded, stride=1),
             "bins_stride_10": bin_reconstruct(bounded, stride=10),
             "bins_stride_8": bin_reconstruct(bounded, stride=8),
@@ -118,7 +123,7 @@ def main():
         }
         for method in records[0]["methods"]
     }
-    print(json.dumps({
+    report = {
         "export": str(args.export),
         "export_sha256": digest(args.export),
         "provenance": provenance,
@@ -139,7 +144,11 @@ def main():
         "clipping_only_mse": float(np.mean(((normalized - clipped) * error_scale) ** 2)),
         "summary": summary,
         "chunks": records,
-    }, indent=2, allow_nan=False))
+    }
+    if args.preserve_clipped:
+        token_bits = (processor.bpe_tokenizer.vocab_size - 1).bit_length()
+        report["overflow"] = compare_overflow(normalized, clipped, fast_results, episodes, error_scale, token_bits)
+    print(json.dumps(report, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

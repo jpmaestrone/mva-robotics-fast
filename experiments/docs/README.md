@@ -53,6 +53,21 @@ for policy in base fine-tuned; do
 done
 ```
 
+#### Out-of-range actions
+
+Generate the notebook's out-of-range report with the same action Parquet and the training min–max bounds:
+
+```sh
+mkdir -p outputs/smolvla-so100-overflow
+HF_HOME=/tmp/fast-hf-cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+  .venv-aloha/bin/python -m experiments.smolvla.compare_action_codecs \
+  data/kaggle_data/smolvla-so100-finetune-500steps/fine-tuned-chunks.npz \
+  --training-actions data/svla_so100_pickplace/data/chunk-000/file-000.parquet \
+  --quantiles 0 100 --preserve-clipped > outputs/smolvla-so100-overflow/fine-tuned.json
+```
+
+The JSON's `overflow` section gives overall and per-episode MSE, counts the side stream and core payload, and reports the estimated cost of grouping consecutive values within each joint.
+
 ### LIBERO
 
 For simulation, see the [LIBERO setup](libero/libero-setup.md), [policy rollout](libero/libero-policy.md), and notebooks for [single-task](../libero/libero-single-task.ipynb) and [multi-task](../libero/libero-multi-task.ipynb) results.

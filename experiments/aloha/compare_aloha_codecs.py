@@ -65,8 +65,14 @@ def load_episodes(data_dir):
 
 def bin_reconstruct(chunk, stride):
     """Quantize sampled frames to 256 endpoint levels and interpolate in time."""
-    horizon, dimensions = chunk.shape
+    horizon = chunk.shape[0]
     sample_indices = np.unique(np.append(np.arange(0, horizon, stride), horizon - 1))
+    return bin_reconstruct_frames(chunk, sample_indices)
+
+
+def bin_reconstruct_frames(chunk, sample_indices):
+    """Reconstruct a chunk from 256-level samples at fixed frame indices."""
+    horizon, dimensions = chunk.shape
     levels = np.rint((chunk[sample_indices] + 1) * 255 / 2).astype(int)
     samples = levels * (2 / 255) - 1
     reconstruction = np.column_stack([
