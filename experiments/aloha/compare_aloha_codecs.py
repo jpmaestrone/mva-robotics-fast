@@ -14,7 +14,10 @@ import pyarrow.parquet as parquet
 from scipy.fft import dct, idct
 from transformers import AutoProcessor
 
-from smoke_fast import OFFICIAL_PROCESSOR_SHA256
+if __package__:
+    from .smoke_fast import OFFICIAL_PROCESSOR_SHA256
+else:
+    from smoke_fast import OFFICIAL_PROCESSOR_SHA256
 
 DATASET_REVISION = "6a43d500f101255823a9d2b9dc244eeb01a2cd31"
 INSERTION_REVISION = "cc571a3c661df81b566dbfde3d5c1e85fcdf7884"
@@ -117,18 +120,26 @@ def load_episodes(data_dir, *, dataset="cube-transfer", include_insertion_test=F
 
 def bin_reconstruct(chunk, stride):
     """Quantize sampled frames to 256 endpoint levels and interpolate in time."""
-    sample_indices = np.unique(np.append(np.arange(0, HORIZON, stride), HORIZON - 1))
+    horizon = chunk.shape[0]
+    sample_indices = np.unique(np.append(np.arange(0, horizon, stride), horizon - 1))
+    return bin_reconstruct_frames(chunk, sample_indices)
+
+
+def bin_reconstruct_frames(chunk, sample_indices):
+    """Reconstruct a chunk from 256-level samples at fixed frame indices."""
+    horizon, dimensions = chunk.shape
     levels = np.rint((chunk[sample_indices] + 1) * 255 / 2).astype(int)
     samples = levels * (2 / 255) - 1
     reconstruction = np.column_stack([
-        np.interp(np.arange(HORIZON), sample_indices, samples[:, dimension])
-        for dimension in range(DIMENSIONS)
+        np.interp(np.arange(horizon), sample_indices, samples[:, dimension])
+        for dimension in range(dimensions)
     ])
-    return reconstruction, len(sample_indices) * DIMENSIONS
+    return reconstruction, len(sample_indices) * dimensions
 
 
 def fast_reconstruct(processor, chunk):
     """Fail on coefficient corruption or decoder fallback before returning actions."""
+    horizon, dimensions = chunk.shape
     sequences = processor(chunk[None, :, :])
     if len(sequences) != 1 or not sequences[0]:
         raise ValueError("FAST+ returned an empty or invalid sequence")
@@ -137,10 +148,10 @@ def fast_reconstruct(processor, chunk):
         raise ValueError("FAST+ would clip coefficients below its vocabulary minimum")
     decoded_text = processor.bpe_tokenizer.decode(sequences[0])
     decoded_coefficients = np.fromiter((ord(character) + processor.min_token for character in decoded_text), dtype=np.int64)
-    if decoded_coefficients.size != HORIZON * DIMENSIONS or not np.array_equal(decoded_coefficients, expected.ravel()):
+    if not np.array_equal(decoded_coefficients, expected.ravel()):
         raise ValueError("FAST+ BPE coefficient round trip failed")
-    reconstructed = processor.decode(sequences, time_horizon=HORIZON, action_dim=DIMENSIONS)
-    if reconstructed.shape != (1, HORIZON, DIMENSIONS) or not np.isfinite(reconstructed).all():
+    reconstructed = processor.decode(sequences, time_horizon=horizon, action_dim=dimensions)
+    if reconstructed.shape != (1, horizon, dimensions) or not np.isfinite(reconstructed).all():
         raise ValueError("Invalid FAST+ decoder output")
     expected_actions = idct(expected / processor.scale, axis=0, norm="ortho")
     if not np.allclose(reconstructed[0], expected_actions, rtol=0, atol=1e-12):
