@@ -11,12 +11,13 @@ from experiments.aloha.compare_aloha_codecs import bin_reconstruct, digest, fast
 from experiments.aloha.smoke_fast import OFFICIAL_PROCESSOR_SHA256
 
 
-def measure(original, reconstructed, token_count):
-    """Measure normalized error against the input before clipping, with gripper last."""
+def measure(original, clipped, reconstructed, token_count):
+    """Measure normalized errors before and after clipping, with gripper last."""
     squared_error = (original - reconstructed) ** 2
     return {
         "tokens": token_count,
         "mse": float(squared_error.mean()),
+        "mse_against_clipped": float(np.mean((clipped - reconstructed) ** 2)),
         "gripper_mse": float(squared_error[:, -1].mean()),
     }
 
@@ -60,15 +61,16 @@ def main():
             "episode": int(episode),
             "clipped_values": int(outside.sum()),
             "methods": {
-                "fast_plus": measure(original, *fast_reconstruct(processor, bounded)),
-                "bins_full_rate": measure(original, *bin_reconstruct(bounded, stride=1)),
-                "bins_stride_10": measure(original, *bin_reconstruct(bounded, stride=10)),
+                "fast_plus": measure(original, bounded, *fast_reconstruct(processor, bounded)),
+                "bins_full_rate": measure(original, bounded, *bin_reconstruct(bounded, stride=1)),
+                "bins_stride_10": measure(original, bounded, *bin_reconstruct(bounded, stride=10)),
+                "bins_stride_5": measure(original, bounded, *bin_reconstruct(bounded, stride=5)),
             },
         })
     summary = {
         method: {
             metric: float(np.mean([record["methods"][method][metric] for record in records]))
-            for metric in ("tokens", "mse", "gripper_mse")
+            for metric in ("tokens", "mse", "mse_against_clipped", "gripper_mse")
         }
         for method in records[0]["methods"]
     }
@@ -80,6 +82,7 @@ def main():
         "fast_scale": processor.scale,
         "vocabulary_sizes": {"fast_plus": processor.bpe_tokenizer.vocab_size, "bins": 256},
         "subsampled_frames": [0, 10, 20, 29],
+        "stride_5_frames": [0, 5, 10, 15, 20, 25, 29],
         "clipped_values": int(clipping_mask.sum()),
         "total_values": int(clipping_mask.size),
         "clipping_only_mse": float(np.mean((normalized - clipped) ** 2)),

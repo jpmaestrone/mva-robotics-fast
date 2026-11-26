@@ -66,3 +66,20 @@ The table covers the ten new chunks at frames 120 and 210. Each episode contribu
 | Full-rate 256 bins | 180 | 0.000005376 | 0.000005320 |
 
 FAST+ had lower overall and gripper MSE than 24-token binning on all ten new chunks and in each episode's two-chunk average. Its average token count was higher at both new frames. The added frames extend coverage within the same five episodes, and the codecs use different token and bit budgets.
+
+### Fine-tuning on episodes 0–34
+
+The Kaggle run completed 500 steps at batch size 4 on one Tesla T4 in about 10 minutes 33 seconds. Both policies used state and action statistics fitted on episodes 0–34 and predicted 30 actions at frames 30, 120, and 210 of each episode from 35 to 44. The model, backbone, dataset, and seed match between the paired exports. The artifacts are under `data/kaggle_data/smolvla-so100-finetune-500steps/`. The base export SHA-256 is `8de66069e6cce6dc99b0ff3dfa4afed79d8d0771022bf23130ce4fd70b601e85` and the fine-tuned export SHA-256 is `8fd02b0dc03dd2d712f912f766c670cadae10e670e4da87d308fca7447f10bf5`.
+
+Against the recorded actions, normalized MSE fell from 0.16203 to 0.04791 after fine-tuning. Gripper MSE fell from 0.46959 to 0.15803. Recomputing the metrics from the saved predictions and reference actions matched the Kaggle report. Both errors were lower in all ten episode averages.
+
+For the codec comparison, 42-token binning encodes frames 0, 5, 10, 15, 20, 25, and 29. It costs 336 estimated fixed-width bits. FAST+ uses 11 bits per token under the same estimate. MSE in the table is against each policy's own uncompressed output.
+
+| Policy | Codec | Mean estimated bits | Normalized MSE | MSE against clipped input |
+| --- | --- | ---: | ---: | ---: |
+| Base | FAST+ | 342.5 | 0.002696 | 0.000562 |
+| Base | 42-token binning | 336 | 0.004159 | 0.001974 |
+| Fine-tuned | FAST+ | 315.7 | 0.005535 | 0.000613 |
+| Fine-tuned | 42-token binning | 336 | 0.006405 | 0.001364 |
+
+Clipping affected 183 of 5,400 base values, 667 fine-tuned values, and 363 recorded values. Clipping alone contributed 0.002163 MSE for the base model and 0.005022 for the fine-tuned model. FAST+ had lower overall codec MSE than 42-token binning on 27 of 30 base chunks and 28 of 30 fine-tuned chunks. This is one training run and an offline comparison against demonstrations.

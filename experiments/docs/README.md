@@ -22,7 +22,7 @@ HF_HOME=/tmp/fast-hf-cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
   > outputs/smolvla-so100-pilot.json
 ```
 
-The report includes clipping counts, the export and processor checksums, and per-chunk token counts and errors. The subsampled baseline encodes frames 0, 10, 20, and 29 with 256 levels per action dimension, then linearly interpolates. See the [SmolVLA log](../../docs/experiment-log/smolvla.md#comparison-at-a-similar-token-count) for the pilot results.
+The report includes clipping counts, the export and processor checksums, and per-chunk token counts and errors against both the original and clipped predictions. The subsampled baselines encode every fifth or tenth frame plus the final frame with 256 levels per action dimension, then linearly interpolate. Those baselines use 42 and 24 tokens per chunk. See the [SmolVLA log](../../docs/experiment-log/smolvla.md#comparison-at-a-similar-token-count) for the pilot results.
 
 For the [SmolVLA notebook](../smolvla/smolvla.ipynb), run the same command with `data/kaggle_data/smolvla-so100-chunks-expanded.npz` as input and redirect the report to `outputs/smolvla-so100-expanded.json`. Register the kernel as described in [ALOHA setup](aloha/aloha-setup.md#notebook-optional), then open the notebook:
 

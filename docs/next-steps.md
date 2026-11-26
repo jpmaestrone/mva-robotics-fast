@@ -31,6 +31,6 @@ Extend the cube-transfer codec comparison to LeRobot's simulated ALOHA insertion
 
 See the [ALOHA log](experiment-log/aloha.md) and [codec report](../results/aloha-codec-report.md) for the existing comparison. The spline prediction pilot is separate work and remains in a Git stash.
 
-## Optional: SmolVLA and FAST+ on SO100
+## SmolVLA and FAST+ on SO100
 
-The [SmolVLA pilot](experiment-log/smolvla.md#comparison-at-a-similar-token-count) compares FAST+ with full-rate and 24-token binning on five predicted chunks. Freeze FAST+ scale 10 and the binning settings before exporting more SO100 predictions. Choose observation frames in advance and keep any new evaluation episodes out of the normalization fit. Report clipping, token counts, normalized MSE, and gripper MSE by episode. If the expanded run uses additional frames from the same five episodes, report it as an extension of the pilot.
+Check how action clipping affects the codec comparison on the base and fine-tuned predictions. Choose any alternative clipping bounds using training episodes only. Compare overall and gripper reconstruction errors at a similar bit budget, then repeat the fine-tuning run with a second seed to check whether the policy improvement holds.
