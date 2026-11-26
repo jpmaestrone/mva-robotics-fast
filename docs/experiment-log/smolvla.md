@@ -83,3 +83,20 @@ For the codec comparison, 42-token binning encodes frames 0, 5, 10, 15, 20, 25, 
 | Fine-tuned | 42-token binning | 336 | 0.006405 | 0.001364 |
 
 Clipping affected 183 of 5,400 base values, 667 fine-tuned values, and 363 recorded values. Clipping alone contributed 0.002163 MSE for the base model and 0.005022 for the fine-tuned model. FAST+ had lower overall codec MSE than 42-token binning on 27 of 30 base chunks and 28 of 30 fine-tuned chunks. This is one training run and an offline comparison against demonstrations.
+
+### Clipping bounds fitted on training actions
+
+The pinned SO100 action Parquet at revision `728583b5eaf9e739a7f119e2def466fa1d552402` matched the export's original quantiles exactly using 13,641 rows from training episodes 0–34. The Parquet SHA-256 was `e74b2786f24bc5bb8d9e6b82f5f16cc4ae921fcaf42cabdcb9bf939ca78767e1`. We compared four per-joint percentile intervals on the same 30 predictions per policy. All errors use the original 1st–99th percentile scale, so widening the coding bounds does not change the units of the reported MSE.
+
+| Policy | Training percentiles | Clipped values of 5,400 | FAST+ bits | FAST+ MSE | Binning bits | Binning MSE |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Base | 1–99 | 183 | 342.5 | 0.002696 | 336 | 0.004159 |
+| Base | 0.5–99.5 | 171 | 334.0 | 0.002414 | 336 | 0.003844 |
+| Base | 0.1–99.9 | 147 | 313.9 | 0.001968 | 336 | 0.003335 |
+| Base | 0–100 | 126 | 309.5 | 0.001562 | 288 | 0.003431 |
+| Fine-tuned | 1–99 | 667 | 315.7 | 0.005535 | 336 | 0.006405 |
+| Fine-tuned | 0.5–99.5 | 657 | 306.2 | 0.004865 | 288 | 0.006005 |
+| Fine-tuned | 0.1–99.9 | 619 | 287.5 | 0.003812 | 288 | 0.004904 |
+| Fine-tuned | 0–100 | 589 | 283.1 | 0.003047 | 288 | 0.004074 |
+
+Bits are fixed-width estimates. For each row, the binning baseline is the closest mean bit count among 192, 240, 288, and 336 bits. The full training range gave the lowest overall FAST+ MSE in this sweep, while fine-tuned FAST+ gripper MSE rose from 0.000805 to 0.000913. The full range still clips 273 recorded action values, all on wrist roll. It clips 259 fine-tuned wrist-roll values and 330 values across shoulder lift, elbow flex, and gripper. The same evaluation predictions were used throughout, so these results describe sensitivity to the bounds.

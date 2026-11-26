@@ -32,6 +32,27 @@ For the [SmolVLA notebook](../smolvla/smolvla.ipynb), run the same command with 
 
 Run all cells with **Python (MVA FAST ALOHA)** to display the plots and save the PNGs in `outputs/`.
 
+#### Clipping analysis
+
+Use the action Parquet from the pinned dataset revision. The runner checks that episodes 0–34 reproduce the export's original bounds before refitting. The reported MSE stays in the original normalization units. This sweep generates all eight reports for the notebook.
+
+```bash
+mkdir -p data/svla_so100_pickplace/data/chunk-000 outputs/smolvla-so100-clipping
+curl -fsSL 'https://huggingface.co/datasets/lerobot/svla_so100_pickplace/resolve/728583b5eaf9e739a7f119e2def466fa1d552402/data/chunk-000/file-000.parquet' \
+  -o data/svla_so100_pickplace/data/chunk-000/file-000.parquet
+
+for policy in base fine-tuned; do
+  for bounds in '1 99' '0.5 99.5' '0.1 99.9' '0 100'; do
+    read -r lower upper <<< "$bounds"
+    HF_HOME=/tmp/fast-hf-cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+      .venv-aloha/bin/python -m experiments.smolvla.compare_action_codecs \
+      "data/kaggle_data/smolvla-so100-finetune-500steps/$policy-chunks.npz" \
+      --training-actions data/svla_so100_pickplace/data/chunk-000/file-000.parquet \
+      --quantiles "$lower" "$upper" > "outputs/smolvla-so100-clipping/$policy-$lower-$upper.json"
+  done
+done
+```
+
 ### LIBERO
 
 For simulation, see the [LIBERO setup](libero/libero-setup.md), [policy rollout](libero/libero-policy.md), and notebooks for [single-task](../libero/libero-single-task.ipynb) and [multi-task](../libero/libero-multi-task.ipynb) results.

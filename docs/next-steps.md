@@ -33,4 +33,4 @@ See the [ALOHA log](experiment-log/aloha.md) and [codec report](../results/aloha
 
 ## SmolVLA and FAST+ on SO100
 
-Check how action clipping affects the codec comparison on the base and fine-tuned predictions. Choose any alternative clipping bounds using training episodes only. Compare overall and gripper reconstruction errors at a similar bit budget, then repeat the fine-tuning run with a second seed to check whether the policy improvement holds.
+Test a way to preserve actions outside the training range and include its cost in the bit budget. Compare overall and gripper reconstruction error on held-out episodes. Repeat the fine-tuning run with a second seed to check whether the policy improvement holds.
