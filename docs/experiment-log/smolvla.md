@@ -52,3 +52,17 @@ The same five SO100 chunks were compared with a third baseline. It quantizes fra
 | **Mean** | **24.2** | **0.000497** | **0.001598** | **0.000530** | **0.000714** |
 
 FAST+ reduced mean normalized MSE by 69% and had lower MSE on all five chunks. It had lower gripper MSE on three of the five. Stride 10 was chosen using the pilot's FAST+ token counts, so this comparison is exploratory. Similar mean token counts still imply different fixed-width bit budgets because the vocabularies differ.
+
+### Additional frames from the same episodes
+
+We froze the codec settings and exported 30-step chunks from frames 30, 120, and 210 of each of episodes 45–49. The frame-30 predictions matched the initial pilot exactly. Both exports used the same policy and dataset revisions, seed, and codec quantiles. The input was `data/kaggle_data/smolvla-so100-chunks-expanded.npz` (SHA-256 `85d290bfa0cbe3cda7cccf46d2adf95c29ee4321f9d708baaccb2a78b6359f57`). None of its 2,700 values clipped.
+
+The table covers the ten new chunks at frames 120 and 210. Each episode contributes two chunks.
+
+| Codec | Mean tokens per chunk | Normalized MSE | Normalized gripper MSE |
+| --- | ---: | ---: | ---: |
+| FAST+ (scale 10) | 30.6 | 0.0005673 | 0.0007516 |
+| 24-token binning | 24 | 0.003628 | 0.009900 |
+| Full-rate 256 bins | 180 | 0.000005376 | 0.000005320 |
+
+FAST+ had lower overall and gripper MSE than 24-token binning on all ten new chunks and in each episode's two-chunk average. Its average token count was higher at both new frames. The added frames extend coverage within the same five episodes, and the codecs use different token and bit budgets.
