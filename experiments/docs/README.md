@@ -53,6 +53,8 @@ for policy in base fine-tuned; do
 done
 ```
 
+The notebook's poster section uses `fine-tuned-0-100.json` from this sweep and exports `outputs/smolvla-so100-poster.svg` and `outputs/smolvla-so100-poster.png`. The caption is in the cell below the figure.
+
 #### Out-of-range actions
 
 Generate the notebook's out-of-range report with the same action Parquet and the training min–max bounds:

@@ -33,4 +33,4 @@ See the [ALOHA log](experiment-log/aloha.md) and [codec report](../results/aloha
 
 ## SmolVLA and FAST+ on SO100
 
-Test a more compact encoding for out-of-range actions by grouping consecutive values from the same joint. Count its full payload and compare overall and gripper reconstruction error at a similar bit budget on new episodes. Repeat the fine-tuning run with a second seed to check whether the policy improvement holds.
+SmolVLA v1 is ready for the poster. Use the paired episode figure at a similar bit budget and keep the out-of-range figure for questions. Follow up after the poster with grouped encoding for out-of-range actions and a second fine-tuning seed.
