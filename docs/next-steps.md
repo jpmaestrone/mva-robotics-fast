@@ -31,6 +31,6 @@ Extend the cube-transfer codec comparison to LeRobot's simulated ALOHA insertion
 
 See the [ALOHA log](experiment-log/aloha.md) and [codec report](../results/aloha-codec-report.md) for the existing comparison. The spline prediction pilot is separate work and remains in a Git stash.
 
-## Optional: SmolVLA on SSP Cloud
+## Optional: SmolVLA and FAST+ on SO100
 
-A ten-step GPU training smoke test succeeded; see the [SmolVLA log](experiment-log/smolvla.md). For a FAST-related extension, save predicted action chunks for a few SO100 observations and compare FAST+ and binning on the same predictions, using train-only normalization. Pin model and dataset revisions and record clipping, reconstruction errors, and token counts. This requires an adapter; it would be an offline codec comparison, not a FAST-trained policy or a task-success evaluation. The existing LIBERO rollouts already test FAST+ postprocessing with a different policy.
+The [SmolVLA pilot](experiment-log/smolvla.md#comparison-at-a-similar-token-count) compares FAST+ with full-rate and 24-token binning on five predicted chunks. Freeze FAST+ scale 10 and the binning settings before exporting more SO100 predictions. Choose observation frames in advance and keep any new evaluation episodes out of the normalization fit. Report clipping, token counts, normalized MSE, and gripper MSE by episode. If the expanded run uses additional frames from the same five episodes, report it as an extension of the pilot.

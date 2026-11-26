@@ -10,4 +10,20 @@ Results and limitations are in the [experiment log](../../docs/experiment-log/RE
 
 The [ALOHA notebook](../aloha/aloha.ipynb) provides an interactive view of saved results.
 
+### SmolVLA on SO100
+
+With the Python environment and pinned FAST+ files from the [ALOHA setup](aloha/aloha-setup.md), run the codec pilot on CPU from the repository root. Place the Kaggle export with SO100 statistics under `data/kaggle_data/`.
+
+```sh
+mkdir -p outputs
+HF_HOME=/tmp/fast-hf-cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+  .venv-aloha/bin/python -m experiments.smolvla.compare_action_codecs \
+  data/kaggle_data/smolvla-so100-chunks-so100-stats.npz \
+  > outputs/smolvla-so100-pilot.json
+```
+
+The report includes clipping counts, the export and processor checksums, and per-chunk token counts and errors. The subsampled baseline encodes frames 0, 10, 20, and 29 with 256 levels per action dimension, then linearly interpolates. See the [SmolVLA log](../../docs/experiment-log/smolvla.md#comparison-at-a-similar-token-count) for the pilot results.
+
+### LIBERO
+
 For simulation, see the [LIBERO setup](libero/libero-setup.md), [policy rollout](libero/libero-policy.md), and notebooks for [single-task](../libero/libero-single-task.ipynb) and [multi-task](../libero/libero-multi-task.ipynb) results.

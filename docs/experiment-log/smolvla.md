@@ -37,3 +37,18 @@ Clipping dropped to 0 of 900 values. Wrist-flex predictions ranged from 73.79 to
 | Full-rate 256 bins | 180 | 0.000005197 | 0.000005384 |
 
 FAST+ used 31, 24, 22, 24, and 20 tokens on episodes 45–49. This pilot measures offline reconstruction on five predicted chunks. The two codecs use unequal token budgets and vocabularies, and no task success was measured.
+
+### Comparison at a similar token count
+
+The same five SO100 chunks were compared with a third baseline. It quantizes frames 0, 10, 20, and 29, then linearly interpolates each action dimension between those frames. That costs 24 tokens with a vocabulary of 256. FAST+ averaged 24.2 tokens with a vocabulary of 2,048. See the [CPU run command](../../experiments/docs/README.md#smolvla-on-so100).
+
+| Episode | FAST+ tokens | FAST+ MSE | 24-token binning MSE | FAST+ gripper MSE | 24-token binning gripper MSE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 45 | 31 | 0.000596 | 0.002679 | 0.000976 | 0.001721 |
+| 46 | 24 | 0.000551 | 0.001475 | 0.000758 | 0.000941 |
+| 47 | 22 | 0.000410 | 0.001360 | 0.000170 | 0.000112 |
+| 48 | 24 | 0.000350 | 0.000820 | 0.000155 | 0.000118 |
+| 49 | 20 | 0.000576 | 0.001656 | 0.000589 | 0.000679 |
+| **Mean** | **24.2** | **0.000497** | **0.001598** | **0.000530** | **0.000714** |
+
+FAST+ reduced mean normalized MSE by 69% and had lower MSE on all five chunks. It had lower gripper MSE on three of the five. Stride 10 was chosen using the pilot's FAST+ token counts, so this comparison is exploratory. Similar mean token counts still imply different fixed-width bit budgets because the vocabularies differ.
