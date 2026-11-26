@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Juan Pedro Maestrone and Pedro Pertusso">
+  <title>How well does FAST+ compress robot action chunks?</title>
+  <link rel="stylesheet" href="poster.css">
+</head>
+<body>
+<main class="poster">
+  <header class="hero">
+    <div class="masthead">
+      <p>MVA Robotics <span>Research poster</span></p>
+      <p>3 December 2026 <span>Inria Paris</span></p>
+    </div>
+    <h1>How well does <em>FAST+</em> compress<br>robot action chunks?</h1>
+    <p class="authors">Juan Pedro Maestrone <span>·</span> Pedro Pertusso</p>
+    <p class="context">An <strong>action chunk</strong> is a short sequence of future robot commands.</p>
+  </header>
+
+  <section class="method" aria-labelledby="method-title">
+    <h2 id="method-title">Two ways to encode the same chunk</h2>
+    <div class="pipeline">
+      <div class="input">
+        <svg viewBox="0 0 180 90" aria-hidden="true">
+          <path class="graph-axis" d="M8 8v72h163M8 44h163"/>
+          <path d="M9 63c15 0 23-5 32-17s20-28 39-27 27 32 49 32 30-24 41-29"/>
+          <path class="secondary-wave" d="M9 24c18 0 32 10 47 34s28 23 44 11 27-9 36-1 21 0 34-8"/>
+        </svg>
+        <h3>Normalized actions</h3>
+        <p>50 frames × 14 channels<br>in ALOHA</p>
+      </div>
+      <div class="routes">
+        <div class="route fast-route">
+          <p class="route-name">FAST+ <span>Frequency domain</span></p>
+          <ol class="steps">
+            <li>
+              <svg viewBox="0 0 132 38" aria-hidden="true">
+                <path class="graph-axis" d="M4 29h124"/>
+                <path d="M13 29V4m16 25V11m16 18V18m16 11v7m16-7v-4m16 4v3m16-3v-2m16 2v1"/>
+              </svg>
+              <h3>Temporal DCT</h3><p>Discrete cosine transform</p>
+            </li>
+            <li>
+              <div class="signal" aria-hidden="true"><span>7</span><span>3</span><span>−1</span><span>0</span><span>0</span></div>
+              <h3>Quantize</h3><p>Multiply by 10 and round</p>
+            </li>
+            <li>
+              <div class="signal merged" aria-hidden="true"><span>7, 3</span><span>−1</span><span>0, 0</span></div>
+              <h3>Byte-pair encoding</h3><p>Merge recurring coefficient sequences</p>
+            </li>
+          </ol>
+        </div>
+        <div class="route bin-route">
+          <p class="route-name">256-bin baseline <span>Time domain</span></p>
+          <ol class="steps">
+            <li>
+              <svg viewBox="0 0 132 38" aria-hidden="true">
+                <path class="graph-axis" d="M4 33h124"/>
+                <path class="guide" d="M7 28c20 0 32-20 57-20s31 20 58 10"/>
+                <circle cx="7" cy="28" r="3"/><circle cx="65" cy="8" r="3"/><circle cx="122" cy="18" r="3"/>
+              </svg>
+              <h3>Sample frames</h3><p>Keep 0, 25, 49 or all 50</p>
+            </li>
+            <li>
+              <div class="signal" aria-hidden="true"><span>33</span><span>213</span><span>138</span></div>
+              <h3>Uniform bins</h3><p>One of 256 IDs per value</p>
+            </li>
+            <li>
+              <svg viewBox="0 0 132 38" aria-hidden="true">
+                <path class="graph-axis" d="M4 33h124"/>
+                <path d="m7 28 58-20 57 10"/>
+                <circle cx="7" cy="28" r="3"/><circle cx="65" cy="8" r="3"/><circle cx="122" cy="18" r="3"/>
+              </svg>
+              <h3>Decode</h3><p>Interpolate skipped frames</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <p class="note method-note">ALOHA inputs are clipped to [−1, 1]. FAST+ decoding reverses BPE, rescales and applies the inverse DCT. Adapted from Pertsch et al. (2025), Fig. 4.</p>
+  </section>
+
+  <section class="panel aloha" aria-labelledby="aloha-title">
+    <div class="result-heading">
+      <div>
+        <p class="kicker">Offline reconstruction</p>
+        <h2 id="aloha-title">ALOHA insertion</h2>
+        <p class="detail">5 held-out episodes · 50 one-second chunks · 50 Hz</p>
+      </div>
+      <div class="stat">
+        <strong>92%</strong>
+        <p>lower normalized MSE<br>vs. stride-25 bins</p>
+      </div>
+    </div>
+
+    <div class="aloha-grid">
+      <figure class="rate-plot">
+        <img src="assets/aloha-rate-distortion.svg" alt="Rate–distortion plot with five labeled episode means per codec and larger outlines for the pooled means. FAST+ and stride-25 binning are at 35–42 tokens per chunk, and full-rate binning is at 700 on the other side of a broken x-axis. Error is on a log scale.">
+        <figcaption>Filled marks show episodes 45–49. Outlines show pooled means. Token axis breaks at 44–660.</figcaption>
+      </figure>
+
+      <div class="aloha-detail">
+        <table aria-label="Pooled ALOHA reconstruction results">
+          <thead><tr><th scope="col">Codec</th><th scope="col">Tokens<br>per chunk</th><th scope="col">Normalized<br>MSE</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="symbol fast-symbol"></span>FAST+</th><td>37.2</td><td>0.000393</td></tr>
+            <tr><th scope="row"><span class="symbol bin-symbol"></span>Stride-25</th><td>42</td><td>0.004942</td></tr>
+            <tr><th scope="row"><span class="symbol full-symbol"></span>Full-rate</th><td>700</td><td>0.000316</td></tr>
+          </tbody>
+        </table>
+        <figure class="trajectory">
+          <h3>Right gripper trajectory</h3>
+          <p class="note">Episode 45 · start frame 0</p>
+          <img src="assets/aloha-right-gripper.svg" alt="Normalized right gripper action over frames 0 through 49, showing the original and reconstructions by FAST+, stride-25 and full-rate binning.">
+          <ul class="line-key" aria-label="Trajectory legend">
+            <li class="original-line">Original</li><li class="fast-line">FAST+</li>
+            <li class="stride-line">Stride-25</li><li class="full-line">Full-rate</li>
+          </ul>
+        </figure>
+      </div>
+    </div>
+    <p class="note result-note">Unequal token budgets and vocabularies (2,048 vs. 256). MSE uses pre-clipping actions. FAST+ pretraining overlap is unknown.</p>
+  </section>
+
+  <div class="supporting">
+    <section class="panel libero" aria-labelledby="libero-title">
+      <p class="kicker">Closed-loop simulation</p>
+      <h2 id="libero-title">LIBERO</h2>
+      <p class="detail">24 paired rollouts · FAST+ applied after prediction</p>
+      <figure class="paired-views">
+        <div class="rollout-frames">
+          <div>
+            <img src="assets/libero-baseline-last.png" alt="The gripper is above the empty plate at the end of the uncompressed rollout.">
+            <p>Uncompressed <b>Failed</b></p>
+          </div>
+          <div>
+            <img src="assets/libero-fast-last.png" alt="The black bowl is on the plate at the end of the FAST+ rollout.">
+            <p>FAST+ <b>Succeeded</b></p>
+          </div>
+        </div>
+        <figcaption>Bowl onto plate · same start and seed · final saved frames</figcaption>
+      </figure>
+      <table class="successes" aria-label="Successful rollouts by LIBERO suite">
+        <thead><tr><th scope="col">Successes</th><th scope="col">Uncompressed</th><th scope="col">FAST+</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Spatial</th><td><span class="bar" style="--share: 83.33%">5/6</span></td><td><span class="bar">6/6</span></td></tr>
+          <tr><th scope="row">Goal</th><td><span class="bar">6/6</span></td><td><span class="bar">6/6</span></td></tr>
+          <tr><th scope="row">Object</th><td><span class="bar" style="--share: 91.67%">11/12</span></td><td><span class="bar">12/12</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Exploratory · one policy · FAST+ scale 10</p>
+      <div class="offline-libero">
+        <p class="kicker">Offline · 124 Spatial and Goal chunks</p>
+        <table class="token-rates" aria-label="Mean tokens per chunk for saved LIBERO actions">
+          <thead><tr><th scope="col">Codec</th><th scope="col">Tokens per chunk</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">FAST+ (scale 80)</th><td><span class="bar" style="--share: 50.34%">35.2</span></td></tr>
+            <tr><th scope="row">Full-rate bins</th><td><span class="bar">70</span></td></tr>
+          </tbody>
+        </table>
+        <p class="note">MSE 1.31 × 10⁻⁵ vs. 1.68 × 10⁻⁵. Binning clips inputs.</p>
+      </div>
+    </section>
+
+    <section class="panel so100" aria-labelledby="so100-title">
+      <p class="kicker">Offline reconstruction</p>
+      <h2 id="so100-title">SmolVLA on SO100</h2>
+      <p class="detail">500 fine-tuning steps · 30 chunks · 10 held-out episodes</p>
+      <div class="stat">
+        <strong>25%</strong>
+        <p>lower normalized MSE<br>vs. subsampled bins</p>
+      </div>
+      <figure class="so100-figure">
+        <img src="assets/so100-paired.svg" alt="Paired normalized reconstruction MSE for each held-out SO100 episode from 35 to 44. FAST+ uses a mean of 283 estimated bits per chunk, and subsampled binning uses 288.">
+        <figcaption><strong>283 vs. 288</strong> estimated bits per chunk</figcaption>
+      </figure>
+      <p class="note">Log MSE axis · fixed-width estimates (11 vs. 8 bits per token). Coding bounds explored on the same predictions.</p>
+    </section>
+  </div>
+
+  <footer class="closing ruled">
+    <p class="note">Pertsch et al. report that π₀-FAST matched diffusion-based π₀ on their policy benchmark with about one-fifth the training GPU hours.</p>
+    <p class="note">Pertsch et al. (2025), <cite>FAST: Efficient Action Tokenization for Vision-Language-Action Models</cite>. <a href="https://arxiv.org/abs/2501.09747">arXiv:2501.09747</a></p>
+  </footer>
+</main>
+</body>
+</html>

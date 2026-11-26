@@ -1,0 +1,31 @@
+# MVA Robotics poster
+
+Open [index.html](index.html) in Chromium to view the poster. Edit the text and method diagram in the HTML and the print layout in [poster.css](poster.css). The poster uses the finished figures in [assets/](assets/) for both viewing and export.
+
+The poster is set to A1 portrait (594 × 841 mm), as specified for size in the [course project instructions](https://jcarpent.github.io/teaching/papers/). To change formats, edit `@page` and the matching `--paper` width in the CSS. The layout scales with the paper width. Inspect the export after changing the format.
+
+## Export
+
+Use Node.js with Playwright, Chromium, and Poppler (`pdfinfo` and `pdftoppm`) on your PATH. If you already have Playwright in a shared runtime, point `NODE_PATH` to its `node_modules` directory. Use `POSTER_CHROMIUM` for an installed Chrome or Chromium executable.
+
+```sh
+# From the repository root, if Playwright and its browser are missing:
+npm install --prefix poster --no-save --package-lock=false playwright
+cd poster && npx playwright install chromium
+cd ..
+
+node poster/render.mjs
+```
+
+The script checks that the PDF is one page at the configured print size and generates a 2,400 px preview. It writes both to `outputs/poster/`, a Git-ignored directory created by the export. The original export used Chrome 158 and Avenir Next.
+
+## Figure sources
+
+- **ALOHA insertion.** The main chart shows episode and pooled means from the held-out insertion test. The inset shows the right gripper in episode 45, starting at frame 0. Normalization was fitted on episodes 0–39. See the [ALOHA experiment log](../docs/experiment-log/aloha.md#25-nov-2026--held-out-insertion-evaluation).
+- **LIBERO.** The montage shows the final saved frames from one Spatial pair with different outcomes on the bowl-placement task. The success counts cover 12 Spatial and Goal pairs and 12 Object pairs. These exploratory runs used one policy and applied FAST+ at scale 10 after prediction. The offline bars use 124 Spatial and Goal chunks and FAST+ scale 80, chosen on previously inspected Object actions. See the [LIBERO experiment log](../docs/experiment-log/libero.md#21-nov-2026--spatial-and-goal-paired-rollouts).
+- **SmolVLA on SO100.** The paired figure uses predictions from ten held-out episodes with training min–max coding bounds. See the [SmolVLA experiment log](../docs/experiment-log/smolvla.md#clipping-bounds-fitted-on-training-actions) and the [overflow comparison](../docs/experiment-log/smolvla.md#preserving-actions-outside-the-training-range).
+- The method diagram adapts [Pertsch et al., Figure 4](https://arxiv.org/html/2501.09747v1#S5) and adds the ALOHA baseline path.
+
+## Regenerate figures (optional)
+
+If you have the original experiment outputs locally, run `python poster/make_figures.py` from the repository root with Matplotlib and Pillow. The script reads the Git-ignored inputs under `outputs/` and refreshes the finished figures in `assets/`.
