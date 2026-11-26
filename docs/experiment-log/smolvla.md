@@ -9,3 +9,31 @@
 **Result and limitations:** All ten updates completed; no checkpoint was saved. This checks the environment and training path only; it does not evaluate a policy or FAST. The service work directory is ephemeral.
 
 **Provenance:** After the run, the Hub reported current revisions `5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6` for `lerobot/smolvla_base`, `4cde9d208e19519c36917aa170fffc7e381aa0ad` for its SmolVLM backbone, and `728583b5eaf9e739a7f119e2def466fa1d552402` for the dataset. These were queried after the run and not verified against the cached snapshots.
+
+## 26 Nov 2026 — Kaggle training smoke test and SO100 codec pilot
+
+LeRobot 0.7.0 ran ten updates with batch size 1 and PyAV on one of Kaggle's two Tesla T4s (15,360 MiB each). The environment used Python 3.13.16 and PyTorch 2.11.0+cu130. The run saved a checkpoint at `smolvla-smoke-20261126-121247/checkpoints/000010/pretrained_model/` under `/kaggle/working`. Step 1 took 25.6 seconds, including 23.1 seconds of data loading. Steps 2–10 took 0.34–0.37 seconds each.
+
+The base checkpoint and its bundled processors produced a separate export from frame 30 of SO100 episodes 45–49 with seed 42. Each chunk contains the first 30 predicted steps at 30 Hz across six action dimensions. The export records the model, backbone, and dataset revisions listed above and the per-action 1st and 99th percentiles from episodes 0–44. The local input was `data/kaggle_data/smolvla-so100-chunks.npz` (SHA-256 `26caff42993558662f1916ed3d25b9efe11501115e9e72abe60a189aaefb9a99`).
+
+On CPU, we mapped the two quantiles to −1 and 1, clipped both codecs' inputs to that interval, and compared FAST+ at scale 10 with 256 equally spaced levels at every step, including both endpoints. The FAST+ processor source matched the repository's checksum. Its decoded BPE coefficients matched the rounded DCT coefficients for every chunk.
+
+| Codec | Mean tokens per chunk | MSE against clipped input | MSE against original normalized prediction |
+| --- | ---: | ---: | ---: |
+| FAST+ | 12.4 | 0.00012072 | 0.613504 |
+| Full-rate 256 bins | 180 | 0.000002764 | 0.616753 |
+
+Clipping alone gave an MSE of 0.616751 and affected 385 of 900 values (42.8%). It affected all 150 wrist-flex and all 150 wrist-roll values, plus 85 gripper values. The base predictions ranged from −0.064 to 1.412 for wrist flex and from 0.731 to 4.102 for wrist roll. The corresponding SO100 quantile intervals were [21.006, 88.594] and [58.711, 120.322]. Treat these compression numbers as a diagnostic because clipping flattened both wrist dimensions.
+
+### Re-export with SO100 statistics
+
+We fitted the state and action means and standard deviations on episodes 0–44 and passed them to the base model's observation normalizer and action unnormalizer. Both exports match on the episode IDs, frame, seed, model and dataset revisions, and codec quantiles. The new input was `data/kaggle_data/smolvla-so100-chunks-so100-stats.npz` (SHA-256 `cdc78705d28514bdf5d191de0567bde2a214d4918f638139912f3b0e3d76f335`).
+
+Clipping dropped to 0 of 900 values. Wrist-flex predictions ranged from 73.79 to 85.73 and wrist-roll predictions from 85.84 to 100.13, within the training quantiles. The same CPU evaluation and coefficient round-trip checks passed on the new export.
+
+| Codec | Mean tokens per chunk | Normalized MSE | Normalized gripper MSE |
+| --- | ---: | ---: | ---: |
+| FAST+ (scale 10) | 24.2 | 0.00049661 | 0.00052958 |
+| Full-rate 256 bins | 180 | 0.000005197 | 0.000005384 |
+
+FAST+ used 31, 24, 22, 24, and 20 tokens on episodes 45–49. This pilot measures offline reconstruction on five predicted chunks. The two codecs use unequal token budgets and vocabularies, and no task success was measured.
