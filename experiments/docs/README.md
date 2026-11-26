@@ -24,6 +24,14 @@ HF_HOME=/tmp/fast-hf-cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
 
 The report includes clipping counts, the export and processor checksums, and per-chunk token counts and errors. The subsampled baseline encodes frames 0, 10, 20, and 29 with 256 levels per action dimension, then linearly interpolates. See the [SmolVLA log](../../docs/experiment-log/smolvla.md#comparison-at-a-similar-token-count) for the pilot results.
 
+For the [SmolVLA notebook](../smolvla/smolvla.ipynb), run the same command with `data/kaggle_data/smolvla-so100-chunks-expanded.npz` as input and redirect the report to `outputs/smolvla-so100-expanded.json`. Register the kernel as described in [ALOHA setup](aloha/aloha-setup.md#notebook-optional), then open the notebook:
+
+```sh
+.venv-aloha/bin/python -m jupyterlab experiments/smolvla/smolvla.ipynb
+```
+
+Run all cells with **Python (MVA FAST ALOHA)** to display the plots and save the PNGs in `outputs/`.
+
 ### LIBERO
 
 For simulation, see the [LIBERO setup](libero/libero-setup.md), [policy rollout](libero/libero-policy.md), and notebooks for [single-task](../libero/libero-single-task.ipynb) and [multi-task](../libero/libero-multi-task.ipynb) results.
