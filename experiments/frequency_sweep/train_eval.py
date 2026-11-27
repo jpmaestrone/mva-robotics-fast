@@ -1,10 +1,11 @@
 """Train an autoregressive token policy on scripted demos, then evaluate it in closed loop.
 
-One run = one (control frequency, tokenizer, training seed). Demos depend only on
---data-seed and the frequency, so every tokenizer and seed sees the same data.
+One run = one (task, control frequency, tokenizer, training seed). Demos depend only on
+--task, --data-seed and the frequency, so every tokenizer and seed sees the same data.
 """
 
 import argparse
+import copy
 import json
 import math
 import time
@@ -68,20 +69,66 @@ def evaluate_loss(model, obs, packed, lengths, device, batch_size=256):
     return total / tokens, total / len(obs)
 
 
-def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, device, max_tokens):
-    env = sim.PickPlace(episodes, hz, EVAL_SEED)
+def expert_plans(env, horizon):
+    """Noise-free expert actions for the next `horizon` steps from every env's current state."""
+    ghost = copy.deepcopy(env)
+    obs, plans = ghost.observe(), []
+    for _ in range(horizon):
+        action = sim.expert_action(obs, env.task)
+        plans.append(action)
+        obs = ghost.step(action)
+    return np.stack(plans, 1)
+
+
+def plan_errors(codec, predicted, reference):
+    """Per-row normalized velocity MSE (over steps and xyz) and gripper-sign agreement."""
+    difference = action_codecs.normalize(predicted, codec.low, codec.high) - action_codecs.normalize(reference, codec.low, codec.high)
+    velocity = np.mean(difference[..., :3] ** 2, axis=(-2, -1))
+    gripper = np.mean((predicted[..., 3] > 0) == (reference[..., 3] > 0), axis=-1)
+    return velocity, gripper
+
+
+def decode_options(codec, mode):
+    """Keyword arguments for Policy.generate: fixed length for naive, optional count constraint for FAST."""
+    options = {"fixed_length": codec.fixed_length}
+    if codec.fixed_length is None and mode == "constrained":
+        options.update(token_lengths=codec.token_lengths(), target_count=codec.horizon * codec.dim)
+    return options
+
+
+def offline_plan_error(model, codec, obs_n, chunks, device, max_tokens, count, decoding, batch_size=250):
+    """Greedy plans on held-out demo states against the recorded expert chunks."""
+    index = np.linspace(0, len(obs_n) - 1, min(count, len(obs_n))).astype(np.int64)
+    model.eval()
+    velocity, gripper, invalid = [], [], 0
+    for start in range(0, len(index), batch_size):
+        part = index[start:start + batch_size]
+        rows = model.generate(torch.from_numpy(obs_n[part]).to(device), max_tokens, **decoding)
+        decoded = [codec.decode(row) for row in rows]
+        invalid += sum(not ok for _, ok in decoded)
+        v, g = plan_errors(codec, np.stack([chunk for chunk, _ in decoded]), chunks[part].astype(np.float64))
+        velocity.append(v)
+        gripper.append(g)
+    model.train()
+    return {"chunks": len(index), "velocity_nmse": float(np.concatenate(velocity).mean()),
+            "gripper_agreement": float(np.concatenate(gripper).mean()), "invalid_decode_fraction": invalid / len(index)}
+
+
+def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, device, max_tokens, task, decoding):
+    env = sim.PickPlace(episodes, hz, EVAL_SEED, task)
     obs = env.reset()
     horizon = codec.horizon
     execute = max(1, min(horizon, int(round(execute_seconds * hz))))
-    max_steps = int(round(sim.EPISODE_SECONDS * hz))
+    max_steps = int(round(task.episode_seconds * hz))
     success_step = np.full(episodes, -1)
     invalid, generated, replans, inference_seconds = 0, [], 0, 0.0
+    plan_full, plan_executed, plan_gripper = [], [], []
     trace = []
     step = 0
     model.eval()
     while step < max_steps:
         start = time.perf_counter()
-        rows = model.generate(torch.from_numpy((obs - obs_mean) / obs_std).to(device), max_tokens, codec.fixed_length)
+        rows = model.generate(torch.from_numpy((obs - obs_mean) / obs_std).to(device), max_tokens, **decoding)
         if device.type == "cuda":
             torch.cuda.synchronize()
         inference_seconds += time.perf_counter() - start
@@ -90,9 +137,18 @@ def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, devi
         invalid += sum(not ok for _, ok in decoded)
         generated += [len(row) for row in rows]
         actions = np.stack([chunk for chunk, _ in decoded])
+        active = ~env.success
+        if active.any():
+            reference = expert_plans(env, horizon)
+            full, gripper = plan_errors(codec, actions[active], reference[active])
+            executed, _ = plan_errors(codec, actions[active, :execute], reference[active, :execute])
+            plan_full.append(full)
+            plan_executed.append(executed)
+            plan_gripper.append(gripper)
         for k in range(execute):
             trace.append(np.concatenate([env.ee[:SAVED_ROLLOUTS], env.aperture[:SAVED_ROLLOUTS, None],
-                                         env.cube[:SAVED_ROLLOUTS], env.goal[:SAVED_ROLLOUTS]], 1))
+                                         env.cube[:SAVED_ROLLOUTS], env.goal[:SAVED_ROLLOUTS],
+                                         env.waypoints[:SAVED_ROLLOUTS].reshape(min(SAVED_ROLLOUTS, episodes), -1)], 1))
             obs = env.step(actions[:, k])
             success_step[env.success & (success_step < 0)] = step
             step += 1
@@ -111,14 +167,18 @@ def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, devi
         "replans": replans,
         "execute_steps_per_replan": execute,
         "inference_seconds_per_replan": inference_seconds / replans,
+        # Policy plan vs the noise-free expert plan from the same state, over replans of unfinished episodes.
+        "closed_loop_plan_velocity_nmse": float(np.concatenate(plan_full).mean()) if plan_full else None,
+        "closed_loop_plan_velocity_nmse_executed": float(np.concatenate(plan_executed).mean()) if plan_executed else None,
+        "closed_loop_plan_gripper_agreement": float(np.concatenate(plan_gripper).mean()) if plan_gripper else None,
     }, np.stack(trace), successes
 
 
-def expert_reference(hz, episodes):
-    env = sim.PickPlace(episodes, hz, EVAL_SEED)
+def expert_reference(hz, episodes, task):
+    env = sim.PickPlace(episodes, hz, EVAL_SEED, task)
     obs = env.reset()
-    for _ in range(int(round(sim.EPISODE_SECONDS * hz))):
-        obs = env.step(sim.expert_action(obs))
+    for _ in range(int(round(task.episode_seconds * hz))):
+        obs = env.step(sim.expert_action(obs, task))
     return float(env.success.mean())
 
 
@@ -126,6 +186,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hz", type=int, required=True)
     parser.add_argument("--codec", choices=("naive", "fast"), required=True)
+    parser.add_argument("--task", choices=tuple(sim.TASKS), default="easy")
     parser.add_argument("--seed", type=int, default=1, help="training seed")
     parser.add_argument("--data-seed", type=int, default=0)
     parser.add_argument("--demos", type=int, default=2000, help="attempted demos; failed ones are dropped")
@@ -133,7 +194,7 @@ def main():
                         help="training chunks per demo second; equal across frequencies so dataset size matches")
     parser.add_argument("--val-fraction", type=float, default=0.1)
     parser.add_argument("--chunk-seconds", type=float, default=1.0)
-    parser.add_argument("--execute-seconds", type=float, default=0.5)
+    parser.add_argument("--execute-seconds", type=float, help="open-loop execution per plan; default set by --task")
     parser.add_argument("--steps", type=int, default=15000)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=3e-4)
@@ -142,8 +203,13 @@ def main():
     parser.add_argument("--layers", type=int, default=6)
     parser.add_argument("--heads", type=int, default=4)
     parser.add_argument("--dropout", type=float, default=0.1)
-    parser.add_argument("--fast-scale", type=float, default=10.0)
+    parser.add_argument("--fast-scale", type=float, help="FAST rounding scale; default set by --task (easy 10, hard 20)")
     parser.add_argument("--fast-vocab", type=int, default=1024)
+    parser.add_argument("--fast-scale-reference-hz", type=float,
+                        help="use scale * sqrt(reference / hz) so FAST token counts stay roughly constant across frequencies")
+    parser.add_argument("--fast-decoding", choices=("lenient", "constrained"), default="lenient",
+                        help="lenient: pad or truncate wrong-length FAST outputs; constrained: mask tokens so the coefficient count is exact")
+    parser.add_argument("--plan-eval-chunks", type=int, default=500, help="held-out demo states for offline plan error")
     parser.add_argument("--eval-episodes", type=int, default=100)
     parser.add_argument("--log-every", type=int, default=250)
     parser.add_argument("--device", default="auto")
@@ -153,17 +219,29 @@ def main():
     device = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
-    run_dir = args.output_dir / f"{args.codec}-{args.hz:03d}hz-seed{args.seed}"
+    task = sim.TASKS[args.task]
+    if args.execute_seconds is None:
+        args.execute_seconds = task.execute_seconds
+    if args.fast_scale is None:
+        args.fast_scale = task.fast_scale
+    fast_scale = args.fast_scale
+    if args.fast_scale_reference_hz:
+        fast_scale = args.fast_scale * math.sqrt(args.fast_scale_reference_hz / args.hz)
+    label = args.codec
+    if args.codec == "fast":
+        label += ("-const" if args.fast_scale_reference_hz else "") + ("-constrained" if args.fast_decoding == "constrained" else "")
+    prefix = "" if args.task == "easy" else f"{args.task}-"
+    run_dir = args.output_dir / f"{prefix}{label}-{args.hz:03d}hz-seed{args.seed}"
     run_dir.mkdir(parents=True, exist_ok=True)
 
     started = time.time()
-    episodes, demo_success = sim.collect_demos(args.demos, args.hz, args.data_seed)
+    episodes, demo_success = sim.collect_demos(args.demos, args.hz, args.data_seed, task)
     split = max(1, int(round(len(episodes) * (1 - args.val_fraction))))
     horizon = int(round(args.chunk_seconds * args.hz))
     stride = max(1, int(round(args.hz / args.chunk_starts_per_second)))
     train_obs, train_chunks = build_chunks(episodes[:split], horizon, stride, args.data_seed)
     val_obs, val_chunks = build_chunks(episodes[split:], horizon, stride, args.data_seed + 1)
-    codec = action_codecs.build(args.codec, train_chunks, horizon, sim.ACTION_DIM, args.fast_scale, args.fast_vocab)
+    codec = action_codecs.build(args.codec, train_chunks, horizon, sim.ACTION_DIM, fast_scale, args.fast_vocab)
     train_tokens, val_tokens = codec.encode(train_chunks), codec.encode(val_chunks)
     naive_reference = action_codecs.NaiveBins(codec.low, codec.high, horizon, sim.ACTION_DIM)
     naive_train = np.stack(naive_reference.encode(train_chunks)).reshape(len(train_chunks), horizon, sim.ACTION_DIM)
@@ -182,7 +260,7 @@ def main():
     print(f"{len(episodes)} demos ({demo_success:.0%} expert success), {len(train_obs)} train chunks, "
           f"{np.mean(train_lengths) - 1:.1f} tokens/chunk, vocab {codec.vocab_size}, data {data_seconds:.0f}s", flush=True)
 
-    model = Policy(sim.OBS_DIM, codec.vocab_size, max_tokens, args.d_model, args.layers, args.heads, args.dropout).to(device)
+    model = Policy(task.obs_dim, codec.vocab_size, max_tokens, args.d_model, args.layers, args.heads, args.dropout).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01, betas=(0.9, 0.95))
     schedule = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda s: min(1.0, (s + 1) / args.warmup) * 0.5 * (
         1 + math.cos(math.pi * min(1.0, s / args.steps))))
@@ -218,14 +296,20 @@ def main():
                 "args": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, "max_tokens": max_tokens},
                run_dir / "model.pt")
     eval_started = time.time()
+    decoding = decode_options(codec, args.fast_decoding)
+    offline = offline_plan_error(model, codec, val_obs_n, val_chunks, device, max_tokens, args.plan_eval_chunks, decoding)
+    print(json.dumps({"offline_plan_error": offline}), flush=True)
     evaluation, trace, successes = rollout(model, codec, obs_mean, obs_std, args.hz, args.eval_episodes,
-                                           args.execute_seconds, device, max_tokens)
+                                           args.execute_seconds, device, max_tokens, task, decoding)
     evaluation["seconds"] = time.time() - eval_started
-    evaluation["expert_success_rate"] = expert_reference(args.hz, args.eval_episodes)
+    evaluation["expert_success_rate"] = expert_reference(args.hz, args.eval_episodes, task)
+    evaluation["offline_plan_error"] = offline
     np.savez_compressed(run_dir / "rollouts.npz", trace=trace, success=successes[:SAVED_ROLLOUTS], hz=args.hz)
 
     metrics = {
         "config": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
+        "label": label,
+        "fast_effective_scale": fast_scale if args.codec == "fast" else None,
         "device": str(device),
         "torch": torch.__version__,
         "parameters": sum(p.numel() for p in model.parameters()),
@@ -243,7 +327,9 @@ def main():
         "evaluation": evaluation,
     }
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    print(json.dumps({"run": run_dir.name, **{k: evaluation[k] for k in ("success_rate", "invalid_decode_fraction", "mean_generated_tokens")},
+    print(json.dumps({"run": run_dir.name, **{k: evaluation[k] for k in ("success_rate", "invalid_decode_fraction", "mean_generated_tokens",
+                                                                          "closed_loop_plan_velocity_nmse")},
+                      "offline_plan_velocity_nmse": offline["velocity_nmse"],
                       "train_seconds": round(train_seconds), "eval_seconds": round(evaluation["seconds"])}), flush=True)
 
 

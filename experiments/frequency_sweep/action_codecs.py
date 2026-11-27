@@ -121,6 +121,10 @@ class FastBPE:
         coefficients = np.asarray(integers, dtype=np.float64).reshape(self.horizon, self.dim) / self.scale
         return denormalize(self.dct.T @ coefficients, self.low, self.high), valid
 
+    def token_lengths(self):
+        """Number of coefficients each token id covers (characters are single coefficients)."""
+        return [len(self.bpe.id_to_token(i)) for i in range(self.vocab_size)]
+
     def state(self):
         return {"name": self.name, "low": self.low.tolist(), "high": self.high.tolist(), "horizon": self.horizon,
                 "dim": self.dim, "scale": self.scale, "vocab_size": self.target_vocab, "bpe_json": self.bpe.to_str(),

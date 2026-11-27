@@ -45,18 +45,34 @@ class Policy(nn.Module):
         return self.head(self.norm(x[:, self.prefix:]))
 
     @torch.no_grad()
-    def generate(self, obs, max_tokens, fixed_length=None):
-        """Greedy decoding. With fixed_length, EOS is masked until exactly that many tokens."""
+    def generate(self, obs, max_tokens, fixed_length=None, token_lengths=None, target_count=None):
+        """Greedy decoding. With fixed_length, EOS is masked until exactly that many tokens.
+
+        Constrained variable-length decoding: with token_lengths (coefficients covered by each
+        token id) and target_count, a token is allowed only if it does not overshoot the count,
+        and EOS only at exactly target_count. Single-coefficient tokens always exist, so every
+        sequence can be completed and always decodes (unless max_tokens is reached first).
+        """
         b = obs.shape[0]
         tokens = torch.full((b, 1), self.bos, dtype=torch.long, device=obs.device)
         done = torch.zeros(b, dtype=torch.bool, device=obs.device)
         steps = fixed_length if fixed_length is not None else max_tokens + 1
+        constrained = token_lengths is not None
+        if constrained:
+            lengths = torch.as_tensor(token_lengths, device=obs.device)
+            count = torch.zeros(b, dtype=torch.long, device=obs.device)
         for _ in range(steps):
             logits = self(obs, tokens)[:, -1].float()
             logits[:, self.bos] = float("-inf")
             if fixed_length is not None:
                 logits[:, self.eos] = float("-inf")
+            if constrained:
+                overshoot = count[:, None] + lengths[None] > target_count
+                logits[:, :self.vocab_size] = logits[:, :self.vocab_size].masked_fill(overshoot, float("-inf"))
+                logits[:, self.eos] = torch.where(count == target_count, logits[:, self.eos], torch.full_like(logits[:, self.eos], float("-inf")))
             nxt = torch.where(done, torch.full_like(done, self.eos, dtype=torch.long), logits.argmax(-1))
+            if constrained:
+                count = count + torch.where(nxt < self.vocab_size, lengths[nxt.clamp(max=self.vocab_size - 1)], 0)
             tokens = torch.cat([tokens, nxt[:, None]], 1)
             done |= nxt == self.eos
             if done.all():
