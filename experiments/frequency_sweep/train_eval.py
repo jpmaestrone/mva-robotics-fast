@@ -148,7 +148,8 @@ def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, devi
         for k in range(execute):
             trace.append(np.concatenate([env.ee[:SAVED_ROLLOUTS], env.aperture[:SAVED_ROLLOUTS, None],
                                          env.cube[:SAVED_ROLLOUTS], env.goal[:SAVED_ROLLOUTS],
-                                         env.waypoints[:SAVED_ROLLOUTS].reshape(min(SAVED_ROLLOUTS, episodes), -1)], 1))
+                                         env.waypoints[:SAVED_ROLLOUTS].reshape(min(SAVED_ROLLOUTS, episodes), -1),
+                                         env.obstacle[:SAVED_ROLLOUTS]], 1))
             obs = env.step(actions[:, k])
             success_step[env.success & (success_step < 0)] = step
             step += 1
@@ -160,6 +161,7 @@ def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, devi
     return {
         "success_rate": float(successes.mean()),
         "successes": int(successes.sum()),
+        "collision_rate": float(env.collided.mean()),
         "episodes": episodes,
         "mean_seconds_to_success": float((success_step[successes] + 1).mean() / hz) if successes.any() else None,
         "invalid_decode_fraction": invalid / (replans * episodes),
@@ -304,7 +306,8 @@ def main():
     evaluation["seconds"] = time.time() - eval_started
     evaluation["expert_success_rate"] = expert_reference(args.hz, args.eval_episodes, task)
     evaluation["offline_plan_error"] = offline
-    np.savez_compressed(run_dir / "rollouts.npz", trace=trace, success=successes[:SAVED_ROLLOUTS], hz=args.hz)
+    np.savez_compressed(run_dir / "rollouts.npz", trace=trace, success=successes[:SAVED_ROLLOUTS], hz=args.hz,
+                        waypoints=task.waypoints, obstacle=int(task.obstacle))
 
     metrics = {
         "config": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
@@ -327,7 +330,7 @@ def main():
         "evaluation": evaluation,
     }
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    print(json.dumps({"run": run_dir.name, **{k: evaluation[k] for k in ("success_rate", "invalid_decode_fraction", "mean_generated_tokens",
+    print(json.dumps({"run": run_dir.name, **{k: evaluation[k] for k in ("success_rate", "collision_rate", "invalid_decode_fraction", "mean_generated_tokens",
                                                                           "closed_loop_plan_velocity_nmse")},
                       "offline_plan_velocity_nmse": offline["velocity_nmse"],
                       "train_seconds": round(train_seconds), "eval_seconds": round(evaluation["seconds"])}), flush=True)

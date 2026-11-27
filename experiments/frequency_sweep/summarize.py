@@ -23,6 +23,7 @@ def load_runs(root):
         runs.append({"dir": path.parent, "task": config.get("task", "easy"), "codec": metrics.get("label", config["codec"]),
                      "hz": config["hz"], "seed": config["seed"],
                      "success": evaluation["success_rate"], "invalid": evaluation["invalid_decode_fraction"],
+                     "collision": evaluation.get("collision_rate"),
                      "tokens": data["mean_tokens_per_chunk"],
                      "val_loss_chunk": metrics["training"]["log"][-1].get("val_loss_per_chunk"),
                      "offline_plan": offline.get("velocity_nmse"), "offline_gripper": offline.get("gripper_agreement"),
@@ -41,13 +42,13 @@ def table(runs):
     groups = defaultdict(list)
     for run in runs:
         groups[(run["task"], run["codec"], run["hz"])].append(run)
-    lines = ["| Task | Hz | Codec | Seeds | Success (mean ± sd) | Tokens/chunk | Invalid decodes | Offline plan NMSE | "
+    lines = ["| Task | Hz | Codec | Seeds | Success (mean ± sd) | Collisions | Tokens/chunk | Invalid decodes | Offline plan NMSE | "
              "Closed-loop plan NMSE | Gripper agreement | Val NLL/chunk | Planning s/replan | Train min/run |",
-             "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+             "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for (task, codec, hz), group in sorted(groups.items(), key=lambda item: (item[0][0], item[0][2], item[0][1])):
         success = np.array([r["success"] for r in group])
         lines.append(f"| {task} | {hz} | {codec} | {len(group)} | {success.mean():.2f} ± {success.std():.2f} | "
-                     f"{mean_of(group, 'tokens', '.1f')} | {mean_of(group, 'invalid', '.3f')} | {mean_of(group, 'offline_plan', '.4f')} | "
+                     f"{mean_of(group, 'collision', '.2f')} | {mean_of(group, 'tokens', '.1f')} | {mean_of(group, 'invalid', '.3f')} | {mean_of(group, 'offline_plan', '.4f')} | "
                      f"{mean_of(group, 'closed_plan', '.4f')} | {mean_of(group, 'offline_gripper', '.3f')} | "
                      f"{mean_of(group, 'val_loss_chunk', '.1f')} | {mean_of(group, 'plan_seconds', '.2f')} | {mean_of(group, 'train_minutes', '.1f')} |")
     return "\n".join(lines), groups
@@ -92,15 +93,22 @@ def render_gif(run_dir, path, episode=0, fps=20):
 
     data = np.load(run_dir / "rollouts.npz")
     trace, hz = data["trace"][:, episode], int(data["hz"])
+    has_obstacle = int(data["obstacle"]) if "obstacle" in data else 0
+    n_waypoints = int(data["waypoints"]) if "waypoints" in data else (trace.shape[1] - 9) // 2
     stride = max(1, hz // fps)
     frames = []
-    for row in trace[::stride]:
-        ee, aperture, cube, goal, waypoints = row[0:3], row[3], row[4:7], row[7:9], row[9:].reshape(-1, 2)
+    for index in range(0, len(trace), stride):
+        row = trace[index]
+        ee, aperture, cube, goal = row[0:3], row[3], row[4:7], row[7:9]
+        waypoints = row[9:9 + 2 * n_waypoints].reshape(-1, 2)
         fig, ax = plt.subplots(figsize=(3, 3), dpi=80)
         ax.add_patch(plt.Circle(goal, 0.02, color="#2ecc71", alpha=0.4))
         for k, point in enumerate(waypoints):
             ax.add_patch(plt.Circle(point, 0.015, color="#95a5a6", alpha=0.4))
             ax.text(*point, str(k + 1), ha="center", va="center", fontsize=6)
+        if has_obstacle:
+            ax.add_patch(plt.Circle(row[9 + 2 * n_waypoints:11 + 2 * n_waypoints], sim.OBSTACLE_RADIUS, color="#34495e"))
+        ax.plot(trace[:index + 1, 0], trace[:index + 1, 1], color="#7f8c8d", linewidth=0.8, alpha=0.7)  # gripper path so far
         ax.add_patch(plt.Rectangle(cube[:2] - sim.CUBE_HALF, 2 * sim.CUBE_HALF, 2 * sim.CUBE_HALF, color="#e67e22"))
         ax.scatter(*ee[:2], s=40 + 400 * ee[2], marker="o", facecolors="none", edgecolors="k", linewidths=1 + 2 * (1 - aperture))
         ax.set(xlim=(-0.22, 0.22), ylim=(-0.22, 0.22), xticks=[], yticks=[], aspect="equal",

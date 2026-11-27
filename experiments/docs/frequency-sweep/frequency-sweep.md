@@ -7,19 +7,23 @@
 - **Simulator** ([`sim.py`](../../frequency_sweep/sim.py)): a vectorized NumPy pick-and-place task with a point gripper, a cube and a goal on a table. The dynamics are in continuous time, so the control frequency only changes the step size, and a 1 s chunk describes the same motion at 10 Hz and 100 Hz. Actions are an xyz velocity (limited to 0.25 m/s) and a gripper open/close command. Observations are state values only (no images).
 - **Task variants** (`--task`):
 
-  | | easy (default) | hard |
-  | --- | --- | --- |
-  | Grasp tolerance (xy and z) | 1.5 cm | 0.5 cm |
-  | Goal tolerance | 2 cm | 0.7 cm |
-  | Carry | straight to the goal | through 2 random waypoints (1.5 cm radius), then the goal |
-  | Execution per 1 s plan | 0.5 s, then replan | the full 1 s plan |
-  | Episode limit | 8 s | 12 s |
-  | Demo noise (maximum) | 0.05 m/s | 0.015 m/s |
-  | Default FAST scale | 10 | 20 |
-  | Observations | 10 | 15 (adds waypoints and progress) |
+  | | easy (default) | hard | obstacle |
+  | --- | --- | --- | --- |
+  | Grasp tolerance (xy and z) | 1.5 cm | 0.5 cm | 0.5 cm |
+  | Goal tolerance | 2 cm | 0.7 cm | 0.7 cm |
+  | Carry | straight to the goal | through 2 random waypoints (1.5 cm radius), then the goal | around a pillar to the goal |
+  | Execution per 1 s plan | 0.5 s, then replan | the full 1 s plan | the full 1 s plan |
+  | Episode limit | 8 s | 12 s | 12 s |
+  | Demo noise (maximum) | 0.05 m/s | 0.015 m/s | 0.015 m/s |
+  | Default FAST scale | 10 | 20 | 20 |
+  | Observations | 10 | 15 (adds waypoints and progress) | 12 (adds the pillar's xy) |
 
-  The hard variant targets the conditions under which the paper expects naive binning to fail: precision, motion that changes direction within a chunk, and no replanning to correct a bad plan. The easy task's demos and evaluation states are unchanged from the first sweep.
-- **Expert and demos:** a scripted state-feedback expert (approach, descend, grasp, lift, carry, place, retreat) succeeds on all 100 evaluation states at every frequency on both tasks. It takes about 3.5 s per episode on the easy task and 5.8 s on the hard one. Demos add Ornstein–Uhlenbeck velocity noise (time constant 0.3 s, defined in continuous time) and record the clean expert action at the visited state, so the policy sees recoveries. Failed demos are dropped: about 10% on the easy task and 5% on the hard one. Demos depend only on the task, `--data-seed` and the frequency, so every codec and training seed shares them.
+  The hard variant targets the conditions under which the paper expects naive binning to fail: precision, motion that changes direction within a chunk, and no replanning to correct a bad plan.
+
+  The obstacle variant keeps hard's precision and execution, but swaps the waypoints for a collision constraint, so a plan that cuts a corner fails the episode instead of only slowing it. The pillar is a cylinder 3 cm in radius and 14 cm tall, below the start height and above the carry height. It sits 40–60% of the way from cube to goal (which are at least 18 cm apart), shifted 1.2–2.5 cm sideways so that one way around is clearly shorter and the demos do not mix left and right detours. Layouts with the pillar within 8 cm of the gripper's start are redrawn. A collision is the gripper (1 cm radius) or the carried cube touching the pillar below its top; it fails the episode, and runs report the collision rate.
+
+  The easy task's demos and evaluation states are unchanged from the first sweep.
+- **Expert and demos:** a scripted state-feedback expert (approach, descend, grasp, lift, carry, place, retreat) succeeds on all evaluation states at every frequency on all three tasks. It takes about 3.5 s per episode on the easy task, 5.8 s on the hard one and 5.5 s on the obstacle one. On the obstacle task, the expert heads for the tangent point of a safety circle around the pillar, 1 cm beyond the collision distance, whenever its straight path crosses that circle, and then follows the circle. Without this rule it collides in every episode; with it, it keeps about 1 cm of clearance and never collides on 200 evaluation states. Demos add Ornstein–Uhlenbeck velocity noise (time constant 0.3 s, defined in continuous time) and record the clean expert action at the visited state, so the policy sees recoveries. Failed demos are dropped: about 10% on the easy task, 5% on the hard one and 4% on the obstacle one. Demos depend only on the task, `--data-seed` and the frequency, so every codec and training seed shares them.
 - **Codecs** ([`action_codecs.py`](../../frequency_sweep/action_codecs.py)): both map each action dimension to [−1, 1] with the 1st and 99th training percentiles.
   - Naive: 256 bins per dimension per timestep, time-major, clipped to that range (as in RT-2 and OpenVLA).
   - FAST: an orthonormal DCT over time, rounding at the task's scale, coefficient-major ordering, then character-level BPE (vocabulary 1,024) fitted on the training chunks, like the paper's per-dataset FAST. It is not clipped. This reimplements FAST and does not use the released FAST+ tokenizer.
@@ -45,8 +49,11 @@
 | hard | FAST, scale 10 | 89% | 100% | 100% | 92% |
 | hard | FAST, constant (10 × √(10/Hz)) | 89% | 89% | 64% | 31% |
 | hard | FAST, scale 20 (200 states) | 100% | 100% | 100% | 99.5% |
+| obstacle (200 states) | naive | 100% | 100% | 100% | 100% |
+| obstacle (200 states) | FAST, scale 10 | 94.5% | 100% | 100% | 100% |
+| obstacle (200 states) | FAST, scale 20 | 100% | 100% | 100% | 100% |
 
-On the hard task, rounding at scale 10 alone fails some full 1 s plans, so the hard task defaults to scale 20. Constant-length FAST is suitable for the easy task only. FAST at scale 20 used 15.9, 32.7, 55.6 and 96.9 tokens per chunk at 10, 25, 50 and 100 Hz on hard demos, against naive's 40, 100, 200 and 400.
+No oracle run on the obstacle task collided. On the hard task, rounding at scale 10 alone fails some full 1 s plans, so the hard and obstacle tasks default to scale 20. On obstacle demos, FAST at scale 20 used 15.8, 33.4, 56.3 and 94.1 tokens per chunk at 10, 25, 50 and 100 Hz. Constant-length FAST is suitable for the easy task only. FAST at scale 20 used 15.9, 32.7, 55.6 and 96.9 tokens per chunk at 10, 25, 50 and 100 Hz on hard demos, against naive's 40, 100, 200 and 400.
 
 **Learning check (easy, 10 Hz, seed 1, default model, 6,000 of the default 15,000 steps, on an M5 Pro GPU):** naive succeeded on 100 of 100 evaluation states and FAST on 90 of 100. FAST produced a wrong-length sequence for 10.3% of chunks. This single short run checks that the pipeline learns; it is not a result.
 
@@ -75,6 +82,8 @@ for variant in "naive" "fast" "fast --fast-decoding constrained"; do
 done
 ```
 
+The obstacle task uses the same loop with `--task obstacle` and `obstacle-` log names. Run it after the hard loop or on a second GPU; six jobs on one GPU would each slow down.
+
 Optional easy-task FAST variants, which reuse the finished easy naive and FAST runs for comparison:
 
 ```sh
@@ -91,7 +100,7 @@ Copy `outputs/frequency-sweep/` back, then summarize:
 .venv-spline/bin/python experiments/frequency_sweep/summarize.py --gifs
 ```
 
-This writes `summary.md`, with one row per task, codec variant and frequency: success across seeds, tokens per chunk, invalid decodes, offline and closed-loop plan error, gripper agreement, validation negative log-likelihood per chunk, planning time and training time. It also writes `success_vs_frequency.png`, with success, offline plan error and tokens per chunk for each task, and `episode0.gif` for each run. Runs from before the plan-error measures show "–" in those columns.
+This writes `summary.md`, with one row per task, codec variant and frequency: success across seeds, collision rate, tokens per chunk, invalid decodes, offline and closed-loop plan error, gripper agreement, validation negative log-likelihood per chunk, planning time and training time. It also writes `success_vs_frequency.png`, with success, offline plan error and tokens per chunk for each task, and `episode0.gif` for each run, a top-down view with the gripper's path so far. Runs from before the plan-error measures show "–" in those columns.
 
 ## Limits
 
