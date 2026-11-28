@@ -1,5 +1,6 @@
 """Small decoder-only transformer that predicts action tokens conditioned on the state."""
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -49,9 +50,11 @@ class Policy(nn.Module):
         """Greedy decoding. With fixed_length, EOS is masked until exactly that many tokens.
 
         Constrained variable-length decoding: with token_lengths (coefficients covered by each
-        token id) and target_count, a token is allowed only if it does not overshoot the count,
-        and EOS only at exactly target_count. Single-coefficient tokens always exist, so every
-        sequence can be completed and always decodes (unless max_tokens is reached first).
+        token id) and target_count, a token is allowed only if the coefficients still missing
+        after it can be covered exactly by the token lengths in the vocabulary within the
+        remaining token budget, and EOS only at exactly target_count. Without the budget rule,
+        an uncertain model that keeps choosing short tokens runs out of max_tokens, or reaches
+        a remainder no token length fits, and fails to decode.
         """
         b = obs.shape[0]
         tokens = torch.full((b, 1), self.bos, dtype=torch.long, device=obs.device)
@@ -60,15 +63,19 @@ class Policy(nn.Module):
         constrained = token_lengths is not None
         if constrained:
             lengths = torch.as_tensor(token_lengths, device=obs.device)
+            reach = torch.as_tensor(reachable_counts(token_lengths, target_count, steps), device=obs.device)
             count = torch.zeros(b, dtype=torch.long, device=obs.device)
-        for _ in range(steps):
+        for position in range(steps):
             logits = self(obs, tokens)[:, -1].float()
             logits[:, self.bos] = float("-inf")
             if fixed_length is not None:
                 logits[:, self.eos] = float("-inf")
             if constrained:
-                overshoot = count[:, None] + lengths[None] > target_count
-                logits[:, :self.vocab_size] = logits[:, :self.vocab_size].masked_fill(overshoot, float("-inf"))
+                after = count[:, None] + lengths[None]
+                content_left = max(steps - position - 2, 0)  # content tokens that can still follow, leaving one slot for EOS
+                allowed = (after <= target_count) & reach[content_left][(target_count - after).clamp(min=0)]
+                fallback = (after <= target_count) & ~allowed.any(1, keepdim=True)  # never mask every token
+                logits[:, :self.vocab_size] = logits[:, :self.vocab_size].masked_fill(~(allowed | fallback), float("-inf"))
                 logits[:, self.eos] = torch.where(count == target_count, logits[:, self.eos], torch.full_like(logits[:, self.eos], float("-inf")))
             nxt = torch.where(done, torch.full_like(done, self.eos, dtype=torch.long), logits.argmax(-1))
             if constrained:
@@ -81,3 +88,15 @@ class Policy(nn.Module):
         for row in tokens[:, 1:].tolist():
             rows.append(row[:row.index(self.eos)] if self.eos in row else row)
         return rows
+
+
+def reachable_counts(token_lengths, target, budget):
+    """reach[k, r]: r coefficients can be covered exactly by at most k tokens with these lengths."""
+    sizes = sorted({int(n) for n in token_lengths if 0 < n <= target})
+    reach = np.zeros((budget + 1, target + 1), dtype=bool)
+    reach[:, 0] = True
+    for k in range(1, budget + 1):
+        reach[k] = reach[k - 1]
+        for n in sizes:
+            reach[k, n:] |= reach[k - 1, :target + 1 - n]
+    return reach

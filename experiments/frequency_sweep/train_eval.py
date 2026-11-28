@@ -2,6 +2,7 @@
 
 One run = one (task, control frequency, tokenizer, training seed). Demos depend only on
 --task, --data-seed and the frequency, so every tokenizer and seed sees the same data.
+Tasks come from `sim.py` (pick-and-place) and `trace_sim.py` (curve tracing).
 """
 
 import argparse
@@ -16,7 +17,7 @@ import torch
 import torch.nn.functional as F
 
 import action_codecs
-import sim
+import tasks
 from policy import Policy
 
 OUTPUT_DIR = Path("outputs/frequency-sweep")
@@ -74,17 +75,20 @@ def expert_plans(env, horizon):
     ghost = copy.deepcopy(env)
     obs, plans = ghost.observe(), []
     for _ in range(horizon):
-        action = sim.expert_action(obs, env.task)
+        action = ghost.expert(obs)
         plans.append(action)
         obs = ghost.step(action)
     return np.stack(plans, 1)
 
 
-def plan_errors(codec, predicted, reference):
-    """Per-row normalized velocity MSE (over steps and xyz) and gripper-sign agreement."""
+def plan_errors(codec, predicted, reference, gripper_dim):
+    """Per-row normalized velocity MSE (over steps and velocity dims) and gripper-sign agreement (None without a gripper)."""
     difference = action_codecs.normalize(predicted, codec.low, codec.high) - action_codecs.normalize(reference, codec.low, codec.high)
-    velocity = np.mean(difference[..., :3] ** 2, axis=(-2, -1))
-    gripper = np.mean((predicted[..., 3] > 0) == (reference[..., 3] > 0), axis=-1)
+    dims = [d for d in range(codec.dim) if d != gripper_dim]
+    velocity = np.mean(difference[..., dims] ** 2, axis=(-2, -1))
+    if gripper_dim is None:
+        return velocity, None
+    gripper = np.mean((predicted[..., gripper_dim] > 0) == (reference[..., gripper_dim] > 0), axis=-1)
     return velocity, gripper
 
 
@@ -96,7 +100,7 @@ def decode_options(codec, mode):
     return options
 
 
-def offline_plan_error(model, codec, obs_n, chunks, device, max_tokens, count, decoding, batch_size=250):
+def offline_plan_error(model, codec, obs_n, chunks, device, max_tokens, count, decoding, gripper_dim, batch_size=250):
     """Greedy plans on held-out demo states against the recorded expert chunks."""
     index = np.linspace(0, len(obs_n) - 1, min(count, len(obs_n))).astype(np.int64)
     model.eval()
@@ -106,17 +110,20 @@ def offline_plan_error(model, codec, obs_n, chunks, device, max_tokens, count, d
         rows = model.generate(torch.from_numpy(obs_n[part]).to(device), max_tokens, **decoding)
         decoded = [codec.decode(row) for row in rows]
         invalid += sum(not ok for _, ok in decoded)
-        v, g = plan_errors(codec, np.stack([chunk for chunk, _ in decoded]), chunks[part].astype(np.float64))
+        v, g = plan_errors(codec, np.stack([chunk for chunk, _ in decoded]), chunks[part].astype(np.float64), gripper_dim)
         velocity.append(v)
         gripper.append(g)
     model.train()
     return {"chunks": len(index), "velocity_nmse": float(np.concatenate(velocity).mean()),
-            "gripper_agreement": float(np.concatenate(gripper).mean()), "invalid_decode_fraction": invalid / len(index)}
+            "gripper_agreement": None if gripper_dim is None else float(np.concatenate(gripper).mean()),
+            "invalid_decode_fraction": invalid / len(index)}
 
 
-def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, device, max_tokens, task, decoding):
-    env = sim.PickPlace(episodes, hz, EVAL_SEED, task)
+def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, device, max_tokens, task, decoding,
+            plan_error=True):
+    env = tasks.make_env(task, episodes, hz, EVAL_SEED)
     obs = env.reset()
+    saved = min(SAVED_ROLLOUTS, episodes)
     horizon = codec.horizon
     execute = max(1, min(horizon, int(round(execute_seconds * hz))))
     max_steps = int(round(task.episode_seconds * hz))
@@ -138,18 +145,16 @@ def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, devi
         generated += [len(row) for row in rows]
         actions = np.stack([chunk for chunk, _ in decoded])
         active = ~env.success
-        if active.any():
+        if plan_error and active.any():
             reference = expert_plans(env, horizon)
-            full, gripper = plan_errors(codec, actions[active], reference[active])
-            executed, _ = plan_errors(codec, actions[active, :execute], reference[active, :execute])
+            full, gripper = plan_errors(codec, actions[active], reference[active], task.gripper_dim)
+            executed, _ = plan_errors(codec, actions[active, :execute], reference[active, :execute], task.gripper_dim)
             plan_full.append(full)
             plan_executed.append(executed)
-            plan_gripper.append(gripper)
+            if gripper is not None:
+                plan_gripper.append(gripper)
         for k in range(execute):
-            trace.append(np.concatenate([env.ee[:SAVED_ROLLOUTS], env.aperture[:SAVED_ROLLOUTS, None],
-                                         env.cube[:SAVED_ROLLOUTS], env.goal[:SAVED_ROLLOUTS],
-                                         env.waypoints[:SAVED_ROLLOUTS].reshape(min(SAVED_ROLLOUTS, episodes), -1),
-                                         env.obstacle[:SAVED_ROLLOUTS]], 1))
+            trace.append(env.trace_row(saved))
             obs = env.step(actions[:, k])
             success_step[env.success & (success_step < 0)] = step
             step += 1
@@ -173,22 +178,45 @@ def rollout(model, codec, obs_mean, obs_std, hz, episodes, execute_seconds, devi
         "closed_loop_plan_velocity_nmse": float(np.concatenate(plan_full).mean()) if plan_full else None,
         "closed_loop_plan_velocity_nmse_executed": float(np.concatenate(plan_executed).mean()) if plan_executed else None,
         "closed_loop_plan_gripper_agreement": float(np.concatenate(plan_gripper).mean()) if plan_gripper else None,
-    }, np.stack(trace), successes
+        **env.extra_metrics(),
+    }, np.stack(trace), successes, env.render_info(saved)
 
 
 def expert_reference(hz, episodes, task):
-    env = sim.PickPlace(episodes, hz, EVAL_SEED, task)
+    env = tasks.make_env(task, episodes, hz, EVAL_SEED)
     obs = env.reset()
     for _ in range(int(round(task.episode_seconds * hz))):
-        obs = env.step(sim.expert_action(obs, task))
+        obs = env.step(env.expert(obs))
     return float(env.success.mean())
+
+
+def parse_steps(text):
+    return sorted({int(x) for x in text.split(",") if x.strip()}) if text else []
+
+
+CURVE_CLOSED_LOOP_KEYS = ("success_rate", "collision_rate", "invalid_decode_fraction", "tracking_error_mean_mm",
+                          "tube_violation_rate", "closed_loop_plan_velocity_nmse")
+
+
+def checkpoint(model, codec, args, task, step, trained_tokens, train_seconds, val_obs_n, val_chunks, obs_mean, obs_std,
+               device, max_tokens, decoding):
+    """Learning-curve point: offline plan error and a smaller closed-loop evaluation, without saving traces."""
+    offline = offline_plan_error(model, codec, val_obs_n, val_chunks, device, max_tokens, args.curve_plan_chunks, decoding,
+                                 task.gripper_dim)
+    evaluation = rollout(model, codec, obs_mean, obs_std, args.hz, args.curve_episodes, args.execute_seconds, device,
+                         max_tokens, task, decoding, plan_error=False)[0]
+    model.train()
+    return {"step": step, "trained_tokens": trained_tokens, "train_seconds": train_seconds,
+            "offline_plan_velocity_nmse": offline["velocity_nmse"], "offline_invalid_decode_fraction": offline["invalid_decode_fraction"],
+            **{k: evaluation.get(k) for k in CURVE_CLOSED_LOOP_KEYS}, "episodes": args.curve_episodes}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hz", type=int, required=True)
-    parser.add_argument("--codec", choices=("naive", "fast"), required=True)
-    parser.add_argument("--task", choices=tuple(sim.TASKS), default="easy")
+    parser.add_argument("--codec", choices=("naive", "dct", "fast"), required=True,
+                        help="dct: FAST without BPE (one token per rounded DCT coefficient, fixed length)")
+    parser.add_argument("--task", choices=tuple(tasks.TASKS), default="easy")
     parser.add_argument("--seed", type=int, default=1, help="training seed")
     parser.add_argument("--data-seed", type=int, default=0)
     parser.add_argument("--demos", type=int, default=2000, help="attempted demos; failed ones are dropped")
@@ -205,7 +233,7 @@ def main():
     parser.add_argument("--layers", type=int, default=6)
     parser.add_argument("--heads", type=int, default=4)
     parser.add_argument("--dropout", type=float, default=0.1)
-    parser.add_argument("--fast-scale", type=float, help="FAST rounding scale; default set by --task (easy 10, hard 20)")
+    parser.add_argument("--fast-scale", type=float, help="FAST and DCT-only rounding scale; default set by --task (easy 10, hard 20)")
     parser.add_argument("--fast-vocab", type=int, default=1024)
     parser.add_argument("--fast-scale-reference-hz", type=float,
                         help="use scale * sqrt(reference / hz) so FAST token counts stay roughly constant across frequencies")
@@ -213,6 +241,10 @@ def main():
                         help="lenient: pad or truncate wrong-length FAST outputs; constrained: mask tokens so the coefficient count is exact")
     parser.add_argument("--plan-eval-chunks", type=int, default=500, help="held-out demo states for offline plan error")
     parser.add_argument("--eval-episodes", type=int, default=100)
+    parser.add_argument("--curve-steps", default="1000,2000,4000,8000",
+                        help="comma-separated training steps for learning-curve checkpoints ('' to disable)")
+    parser.add_argument("--curve-episodes", type=int, default=32, help="closed-loop episodes per checkpoint")
+    parser.add_argument("--curve-plan-chunks", type=int, default=200, help="held-out states for offline plan error per checkpoint")
     parser.add_argument("--log-every", type=int, default=250)
     parser.add_argument("--device", default="auto")
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
@@ -221,13 +253,13 @@ def main():
     device = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
-    task = sim.TASKS[args.task]
+    task = tasks.TASKS[args.task]
     if args.execute_seconds is None:
         args.execute_seconds = task.execute_seconds
     if args.fast_scale is None:
         args.fast_scale = task.fast_scale
     fast_scale = args.fast_scale
-    if args.fast_scale_reference_hz:
+    if args.fast_scale_reference_hz and args.codec == "fast":
         fast_scale = args.fast_scale * math.sqrt(args.fast_scale_reference_hz / args.hz)
     label = args.codec
     if args.codec == "fast":
@@ -237,16 +269,17 @@ def main():
     run_dir.mkdir(parents=True, exist_ok=True)
 
     started = time.time()
-    episodes, demo_success = sim.collect_demos(args.demos, args.hz, args.data_seed, task)
+    episodes, demo_success = tasks.collect_demos(task, args.demos, args.hz, args.data_seed)
     split = max(1, int(round(len(episodes) * (1 - args.val_fraction))))
     horizon = int(round(args.chunk_seconds * args.hz))
     stride = max(1, int(round(args.hz / args.chunk_starts_per_second)))
     train_obs, train_chunks = build_chunks(episodes[:split], horizon, stride, args.data_seed)
     val_obs, val_chunks = build_chunks(episodes[split:], horizon, stride, args.data_seed + 1)
-    codec = action_codecs.build(args.codec, train_chunks, horizon, sim.ACTION_DIM, fast_scale, args.fast_vocab)
+    codec = action_codecs.build(args.codec, train_chunks, horizon, task.action_dim, fast_scale, args.fast_vocab,
+                                task.bounds_percentile)
     train_tokens, val_tokens = codec.encode(train_chunks), codec.encode(val_chunks)
-    naive_reference = action_codecs.NaiveBins(codec.low, codec.high, horizon, sim.ACTION_DIM)
-    naive_train = np.stack(naive_reference.encode(train_chunks)).reshape(len(train_chunks), horizon, sim.ACTION_DIM)
+    naive_reference = action_codecs.NaiveBins(codec.low, codec.high, horizon, task.action_dim)
+    naive_train = np.stack(naive_reference.encode(train_chunks)).reshape(len(train_chunks), horizon, task.action_dim)
     repeat_fraction = float(np.mean(naive_train[:, 1:] == naive_train[:, :-1]))
 
     val_decoded = np.stack([codec.decode(t)[0] for t in val_tokens[:2000]])
@@ -268,7 +301,9 @@ def main():
         1 + math.cos(math.pi * min(1.0, s / args.steps))))
     use_amp = device.type == "cuda"
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
-    log, trained_tokens = [], 0
+    decoding = decode_options(codec, args.fast_decoding)
+    curve_steps = [k for k in parse_steps(args.curve_steps) if k < args.steps]
+    log, curve, trained_tokens, paused = [], [], 0, 0.0
     train_started = time.time()
     model.train()
     for step in range(1, args.steps + 1):
@@ -285,34 +320,42 @@ def main():
         scaler.update()
         schedule.step()
         trained_tokens += int(inputs.numel())
+        if step in curve_steps:
+            checkpoint_started = time.time()
+            curve.append(checkpoint(model, codec, args, task, step, trained_tokens, checkpoint_started - train_started - paused,
+                                    val_obs_n, val_chunks, obs_mean, obs_std, device, max_tokens, decoding))
+            print(json.dumps({"curve": curve[-1]}), flush=True)
+            paused += time.time() - checkpoint_started
         if step % args.log_every == 0 or step == args.steps:
-            elapsed = time.time() - train_started
+            elapsed = time.time() - train_started - paused
             entry = {"step": step, "train_loss": loss.item(), "seconds": elapsed, "tokens_per_second": trained_tokens / elapsed}
             if step % (args.log_every * 4) == 0 or step == args.steps:
                 entry["val_loss_per_token"], entry["val_loss_per_chunk"] = evaluate_loss(model, val_obs_n, val_packed, val_lengths, device)
             log.append(entry)
             print(json.dumps(entry), flush=True)
-    train_seconds = time.time() - train_started
+    train_seconds = time.time() - train_started - paused
 
     torch.save({"model": model.state_dict(), "codec": action_codecs.dumps(codec), "obs_mean": obs_mean, "obs_std": obs_std,
                 "args": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, "max_tokens": max_tokens},
                run_dir / "model.pt")
     eval_started = time.time()
-    decoding = decode_options(codec, args.fast_decoding)
-    offline = offline_plan_error(model, codec, val_obs_n, val_chunks, device, max_tokens, args.plan_eval_chunks, decoding)
+    offline = offline_plan_error(model, codec, val_obs_n, val_chunks, device, max_tokens, args.plan_eval_chunks, decoding,
+                                 task.gripper_dim)
     print(json.dumps({"offline_plan_error": offline}), flush=True)
-    evaluation, trace, successes = rollout(model, codec, obs_mean, obs_std, args.hz, args.eval_episodes,
-                                           args.execute_seconds, device, max_tokens, task, decoding)
+    evaluation, trace, successes, render = rollout(model, codec, obs_mean, obs_std, args.hz, args.eval_episodes,
+                                                   args.execute_seconds, device, max_tokens, task, decoding)
     evaluation["seconds"] = time.time() - eval_started
     evaluation["expert_success_rate"] = expert_reference(args.hz, args.eval_episodes, task)
     evaluation["offline_plan_error"] = offline
-    np.savez_compressed(run_dir / "rollouts.npz", trace=trace, success=successes[:SAVED_ROLLOUTS], hz=args.hz,
-                        waypoints=task.waypoints, obstacle=int(task.obstacle))
+    curve.append({"step": args.steps, "trained_tokens": trained_tokens, "train_seconds": train_seconds,
+                  "offline_plan_velocity_nmse": offline["velocity_nmse"], "offline_invalid_decode_fraction": offline["invalid_decode_fraction"],
+                  **{k: evaluation.get(k) for k in CURVE_CLOSED_LOOP_KEYS}, "episodes": args.eval_episodes})
+    np.savez_compressed(run_dir / "rollouts.npz", trace=trace, success=successes[:SAVED_ROLLOUTS], hz=args.hz, **render)
 
     metrics = {
         "config": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
         "label": label,
-        "fast_effective_scale": fast_scale if args.codec == "fast" else None,
+        "fast_effective_scale": fast_scale if args.codec in ("fast", "dct") else None,
         "device": str(device),
         "torch": torch.__version__,
         "parameters": sum(p.numel() for p in model.parameters()),
@@ -327,11 +370,13 @@ def main():
             "seconds": data_seconds,
         },
         "training": {"seconds": train_seconds, "tokens_per_second": trained_tokens / train_seconds, "log": log},
+        "learning_curve": curve,
         "evaluation": evaluation,
     }
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
     print(json.dumps({"run": run_dir.name, **{k: evaluation[k] for k in ("success_rate", "collision_rate", "invalid_decode_fraction", "mean_generated_tokens",
                                                                           "closed_loop_plan_velocity_nmse")},
+                      **{k: evaluation[k] for k in ("tracking_error_mean_mm", "tube_violation_rate") if k in evaluation},
                       "offline_plan_velocity_nmse": offline["velocity_nmse"],
                       "train_seconds": round(train_seconds), "eval_seconds": round(evaluation["seconds"])}), flush=True)
 

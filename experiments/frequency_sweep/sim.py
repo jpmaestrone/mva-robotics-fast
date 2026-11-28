@@ -48,6 +48,9 @@ class Task:
     demo_noise_std: float = 0.05  # maximum OU velocity noise in demos (m/s); scaled per episode
     fast_scale: float = 10.0  # default FAST rounding scale; hard needs finer rounding for 1 s open-loop plans
     obstacle: bool = False
+    action_dim = ACTION_DIM
+    gripper_dim = 3
+    bounds_percentile = 1.0  # codec normalization range: 1st-99th percentile, as in RT-2 and OpenVLA
 
     @property
     def obs_dim(self):
@@ -136,6 +139,19 @@ class PickPlace:
         if self.task.obstacle:
             parts.append(self.obstacle)
         return np.concatenate(parts, 1).astype(np.float32)
+
+    def expert(self, obs):
+        return expert_action(obs, self.task)
+
+    def trace_row(self, count):
+        return np.concatenate([self.ee[:count], self.aperture[:count, None], self.cube[:count], self.goal[:count],
+                               self.waypoints[:count].reshape(min(count, self.n), -1), self.obstacle[:count]], 1)
+
+    def render_info(self, count):
+        return {"kind": "pickplace", "waypoints": self.task.waypoints, "obstacle": int(self.task.obstacle)}
+
+    def extra_metrics(self):
+        return {}
 
     def step(self, action):
         task = self.task
@@ -266,6 +282,10 @@ def avoid_obstacle(ee, target, velocity, obstacle, grasped):
     follow = speed[:, None] * sign[:, None] * perpendicular + KP * (safe - distance)[:, None] * normal
     velocity[near, :2] = follow[near]
     return clip_norm(velocity, V_MAX)
+
+
+def make_env(n, hz, seed, task):
+    return PickPlace(n, hz, seed, task)
 
 
 def collect_demos(count, hz, seed, task=EASY, noise_std=None, noise_tau=0.3):
