@@ -1,0 +1,131 @@
+{
+  "dct-T25": {
+    "tokens": 25,
+    "latency": 0.016502459002367686,
+    "seeds": 3,
+    "train_seconds": 159.3789130276673,
+    "eval_seconds": 0.526993388665384
+  },
+  "fast-T25": {
+    "tokens": 7,
+    "latency": 0.005280750003294088,
+    "seeds": 3,
+    "train_seconds": 139.26799869466655,
+    "eval_seconds": 0.3691862916651492
+  },
+  "naive-T25": {
+    "tokens": 25,
+    "latency": 0.01636104150384199,
+    "seeds": 3,
+    "train_seconds": 174.50823080566624,
+    "eval_seconds": 0.4817328890009473
+  },
+  "dct-T50": {
+    "tokens": 50,
+    "latency": 0.032222499496128876,
+    "seeds": 3,
+    "train_seconds": 285.81975038900055,
+    "eval_seconds": 1.0619875140000659
+  },
+  "fast-T50": {
+    "tokens": 7,
+    "latency": 0.005285708502924535,
+    "seeds": 3,
+    "train_seconds": 154.2826024583313,
+    "eval_seconds": 0.3385133193345003
+  },
+  "naive-T50": {
+    "tokens": 50,
+    "latency": 0.032308853995346,
+    "seeds": 3,
+    "train_seconds": 287.2463084163331,
+    "eval_seconds": 1.2201176523327983
+  },
+  "dct-T100": {
+    "tokens": 100,
+    "latency": 0.06388087500090478,
+    "seeds": 3,
+    "train_seconds": 544.4340670279998,
+    "eval_seconds": 2.4500783473328434
+  },
+  "fast-T100": {
+    "tokens": 8,
+    "latency": 0.005941708499449305,
+    "seeds": 3,
+    "train_seconds": 135.3636564026674,
+    "eval_seconds": 0.30855095799900784
+  },
+  "naive-T100": {
+    "tokens": 100,
+    "latency": 0.06383839601039654,
+    "seeds": 3,
+    "train_seconds": 537.8191313333324,
+    "eval_seconds": 2.17039481933413
+  },
+  "dct-T200": {
+    "tokens": 200,
+    "latency": 0.12832368800445693,
+    "seeds": 3,
+    "train_seconds": 1296.2887536246683,
+    "eval_seconds": 6.914752291999321
+  },
+  "fast-T200": {
+    "tokens": 9,
+    "latency": 0.006525396507640835,
+    "seeds": 3,
+    "train_seconds": 157.84477195833338,
+    "eval_seconds": 0.37129799966593663
+  },
+  "naive-T200": {
+    "tokens": 200,
+    "latency": 0.1279911035016994,
+    "seeds": 3,
+    "train_seconds": 1390.482244083333,
+    "eval_seconds": 6.982873069333436
+  },
+  "dct-T400": {
+    "tokens": 400,
+    "latency": 0.26027650000469293,
+    "seeds": 1,
+    "train_seconds": 3420.5893031250016,
+    "eval_seconds": 25.38057629099785
+  },
+  "fast-T400": {
+    "tokens": 11,
+    "latency": 0.007820708000508603,
+    "seeds": 1,
+    "train_seconds": 157.5459722500018,
+    "eval_seconds": 0.5203730419962085
+  },
+  "naive-T400": {
+    "tokens": 400,
+    "latency": 0.25903939599811565,
+    "seeds": 1,
+    "train_seconds": 3696.1577158329965,
+    "eval_seconds": 21.924810041004093
+  },
+  "dct-T800": {
+    "tokens": 800,
+    "latency": 0.5354025419946993,
+    "seeds": 1,
+    "train_seconds": 11403.058612249995,
+    "eval_seconds": 114.13575516700075
+  },
+  "fast-T800": {
+    "tokens": 14,
+    "latency": 0.00972797899885336,
+    "seeds": 1,
+    "train_seconds": 187.31520845900377,
+    "eval_seconds": 0.5439503329980653
+  },
+  "naive-T800": {
+    "tokens": 800,
+    "latency": 0.5337656665069517,
+    "seeds": 1,
+    "train_seconds": 11280.462959458004,
+    "eval_seconds": 123.69475391699962
+  },
+  "device": "mps",
+  "repeats": 10,
+  "torch": "2.15.0"
+}
