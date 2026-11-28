@@ -5,6 +5,7 @@ Start with the [ALOHA setup](aloha/aloha-setup.md), then choose an experiment:
 - [FAST+ versus binning](aloha/aloha-codecs.md)
 - [BPE ablation](aloha/aloha-bpe.md)
 - [Compression–accuracy sweep](aloha/aloha-rate-distortion.md)
+- [Spline prediction (paper Fig. 3)](spline/spline.md), which trains small predictors and needs its own environment
 - [Naive binning versus FAST across control frequencies](frequency-sweep/frequency-sweep.md), which trains token policies and evaluates them in a small simulator
 
 Results and limitations are in the [experiment log](../../docs/experiment-log/README.md).

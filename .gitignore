@@ -22,6 +22,7 @@
 .venv-aloha/
 .venv-libero/
 .venv-libero-policy/
+.venv-spline/
 __pycache__/
 *.py[cod]
 .pytest_cache/
