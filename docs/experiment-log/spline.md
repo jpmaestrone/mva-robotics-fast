@@ -89,3 +89,32 @@ Values are means over three seeds. The naive column is from the grid and has one
 - **Repair usually beat constrained decoding.** On the 106 predictions where the two differed, repair had lower error 94 times, with median MSE 7.1e-4 against 6.2e-3. One possible reason: zero padding only removes fine detail, while forcing a sequence to continue makes the model emit coefficients outside its training distribution. We have not tested this.
 
 Exploratory: 18 models on a toy 1-D task, greedy decoding only. Outputs: `outputs/spline-decoding/` (Git-ignored); `queue.log` has every run. To reproduce one configuration, follow the `decode_eval.py` docstring. `experiments/spline/run_decoding_after_grid.sh <PID>` waits for that process to exit and then runs all of them.
+
+## 28 Nov 2026 — Compute-matched runs
+
+**Question:** the 10,000-step grid matched optimizer steps, so at T = 800 the bin and DCT-only models processed about 44× more sequence positions than FAST. Does FAST do better when every tokenizer gets the same training compute?
+
+**Setup:** [compute_sweep.py](../../experiments/spline/compute_sweep.py) trains each tokenizer with `train.py --token-budget` at 0.1, 0.3 and 1 times the positions FAST uses in 10,000 steps (batch 64 × steps × (5 + mean tokens)), for T = 25, 200, 400 and 800, seeds 0–2. All else is as in the grid. FAST at 1× and the 10,000-step baselines are the grid runs; all three have one seed at T = 400 and 800. 96 new runs, all completed (T = 400 was added afterwards with `--timesteps 400`). [plot_compute.py](../../experiments/spline/plot_compute.py) writes `error_vs_compute.png`, `examples_equal_compute.png` (seed-0 predictions on four test splines at 1×) and `summary.md`. Wall-clock times are inflated where the sweep shared the GPU with the decode-policy retrains; positions and FLOPs are not.
+
+Median test MSE, mean over seeds (gross failures, MSE > 0.05, in brackets):
+
+| T | Budget | Bins steps | Bins | DCT-only | FAST steps | FAST |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 25 | 0.3× | 1,089 | 7.2e-4 (0.2%) | 2.7e-3 (2.7%) | 3,000 | 1.0e-3 (1.8%) |
+| 25 | 1× | 3,630 | 1.5e-4 (0.0%) | 6.5e-4 (0.1%) | 10,000 | 6.8e-4 (0.2%) |
+| 200 | 0.3× | 192 | 4.3e-1 (95%) | 2.9e-1 (97%) | 3,000 | 3.5e-4 (7.1%) |
+| 200 | 1× | 642 | 1.2e-1 (74%) | 2.8e-1 (97%) | 10,000 | 1.8e-4 (1.3%) |
+| 400 | 0.3× | 112 | 3.7e-1 (97%) | 2.9e-1 (97%) | 3,000 | 3.7e-4 (9.4%) |
+| 400 | 1× | 374 | 3.4e-1 (92%) | 2.9e-1 (97%) | 10,000 | 1.3e-4 (2.4%) |
+| 800 | 0.3× | 69 | 6.8e-1 (99%) | 2.9e-1 (97%) | 3,000 | 5.9e-4 (15%) |
+| 800 | 1× | 228 | 4.5e-1 (96%) | 2.9e-1 (97%) | 10,000 | 1.0e-4 (4.1%) |
+
+At 0.1× every tokenizer at T ≥ 200 fails (median ≥ 0.14).
+
+- **At T ≥ 200, FAST wins by orders of magnitude at equal compute.** With FAST's budget, the bin and DCT-only models have not left the "predict roughly zero" regime (median ≈ 0.3, the variance of the targets). FAST at 0.3× already has a median 300–800× lower than the better baseline at 1×. The baselines reach FAST's median only with the grid's full 10,000 steps: about 16×, 27× and 44× more positions at T = 200, 400 and 800, or 19×, 40× and 87× more estimated FLOPs.
+- **At T = 25 there is no advantage.** FAST compresses 25 coefficients to about 6 tokens, but bins still have the lowest error at every budget, and DCT-only matches FAST at 1×.
+- **FAST keeps a failure tail.** At T = 800 and 1×, 4.1% of FAST's predictions are gross failures, against about 97% for the baselines at the same budget. The decode-policy entry above shows that repair removes most of this tail.
+
+**Caveat:** at a fixed budget and batch size, a longer sequence means fewer optimizer steps, so the baselines get 228 updates at T = 800 against FAST's 10,000. That is how sequence length costs compute in practice, but this sweep does not separate "fewer tokens to learn" from "more updates for the same compute". A smaller batch for the baselines would equalize updates; we have not run it.
+
+This supports the paper's efficiency argument (Sec. VI-D) on the toy task. It does not show that BPE improves accuracy when compute is unlimited. Exploratory: 1-D splines, a 0.9M-parameter model, greedy decoding. Outputs: `outputs/spline-compute/` (Git-ignored), with `sweep.log` and `sweep-T400.log`.

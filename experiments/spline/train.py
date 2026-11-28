@@ -15,7 +15,7 @@ import numpy as np
 import torch
 
 from .data import DATA_SEED, SPLIT_SIZES, make_splits
-from .model import SplinePolicy
+from .model import N_PREFIX, SplinePolicy
 from .tokenizers import TOKENIZERS, build_tokenizer
 
 
@@ -88,6 +88,9 @@ def main():
     parser.add_argument("--timesteps", type=int, required=True)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int, default=10000)
+    parser.add_argument("--token-budget", type=float,
+                        help="train for this many sequence positions instead of --steps (compute matching); "
+                             "steps = budget / (batch size x mean positions per example)")
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--dim", type=int, default=128)
@@ -121,6 +124,11 @@ def main():
     codec = np.stack([tokenizer.decode(s, args.timesteps)[0] for s in test_seqs])
     max_tokens = 2 * max(len(s) for s in train_seqs) + 1 if tokenizer.variable_length else args.timesteps + 1
 
+    positions_per_example = N_PREFIX + 1 + float(np.mean([len(s) for s in train_seqs]))
+    if args.token_budget is not None:
+        args.steps = max(1, round(args.token_budget / (args.batch_size * positions_per_example)))
+        print(f"[{run_name}] token budget {args.token_budget:.3g} -> {args.steps} steps", flush=True)
+
     device = torch.device(args.device)
     model = SplinePolicy(tokenizer.vocab_size, max_tokens, args.dim, args.depth, args.heads).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.01)
@@ -128,12 +136,20 @@ def main():
     schedule = torch.optim.lr_scheduler.LambdaLR(
         optimizer, lambda s: min(1, (s + 1) / warmup) * 0.5 * (1 + np.cos(np.pi * min(1, s / args.steps))))
 
+    # Compute actually spent, counting padded positions. FLOPs follow the usual estimate:
+    # training ~ 3 x forward, forward ~ 2 x non-embedding params per position + attention scores.
+    non_embedding = sum(p.numel() for name, p in model.named_parameters()
+                        if not name.startswith(("token_embed", "position", "head")))
+    positions = flops = 0.0
     log, start_time = [], time.perf_counter()
     model.train()
     for step in range(args.steps):
         index = rng.integers(0, len(train_seqs), args.batch_size)
         points = torch.tensor(train.points[index], dtype=torch.float32, device=device)
         inputs, targets, mask = batch_tensors([train_seqs[i] for i in index], model.eos, device)
+        length = N_PREFIX + inputs.shape[1]
+        positions += args.batch_size * length
+        flops += 3 * args.batch_size * (2 * non_embedding * length + 4 * args.depth * length ** 2 * args.dim)
         loss, _ = model.loss(points, inputs, targets, mask)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
@@ -158,6 +174,8 @@ def main():
         "target_copy_rate": copy_rate(test_seqs),
         "parameters": sum(p.numel() for p in model.parameters()),
         "train_seconds": train_seconds,
+        "train_positions": positions,
+        "train_flops_estimate": flops,
         "eval_seconds": time.perf_counter() - eval_start,
         "train_log": log,
         "test": metrics,

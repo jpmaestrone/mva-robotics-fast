@@ -42,6 +42,20 @@ MPLCONFIGDIR=/tmp/fast-matplotlib-cache .venv-spline/bin/python -m experiments.s
 
 A single run: `.venv-spline/bin/python -m experiments.spline.train --tokenizer fast --timesteps 200 --seed 0`. Outputs go to `outputs/spline/<tokenizer>-T<rate>-seed<seed>/metrics.json` (Git-ignored); the plot script writes `prediction_mse.png`, `examples.png` and `summary.md` there. On the M5, 800-token sequences take about 1.1 s (naive) to 1.5 s (DCT-only) per training step, so those two runs take 3–4 hours each at 10,000 steps; every FAST run takes a few minutes. The whole grid takes about 12 hours.
 
+### Compute-matched runs
+
+The grid matches optimizer steps, which gives the 800-token tokenizers about 40× more compute than FAST at T = 800. [compute_sweep.py](../../spline/compute_sweep.py) instead gives every tokenizer the same budget in sequence positions (batch × steps × (5 + mean tokens)), at 0.1, 0.3 and 1 times what FAST uses in 10,000 steps, for T = 25, 200, 400 and 800 and seeds 0–2, via `train.py --token-budget`. FAST at the full budget reuses the grid run. Counting positions ignores attention's quadratic cost, which favours the long sequences, so the comparison is conservative for FAST; the summary table also reports estimated FLOPs.
+
+```sh
+caffeinate -i .venv-spline/bin/python -m experiments.spline.compute_sweep > outputs/spline-compute/sweep.log 2>&1
+```
+
+```sh
+MPLCONFIGDIR=/tmp/fast-matplotlib-cache .venv-spline/bin/python -m experiments.spline.plot_compute
+```
+
+The plot script combines these runs with the 10,000-step grid and writes `error_vs_compute.png`, `examples_equal_compute.png` (test-spline predictions at FAST's budget) and `summary.md` to `outputs/spline-compute/`.
+
 ### FAST decode policies
 
 This is separate from the compute-matched runs. It keeps the grid's 10,000-step setup and changes only how a trained FAST model's output is decoded. [decoding.py](../../spline/decoding.py) adds two policies next to the official one, which turns an invalid sequence into all zeros. *Repair* drops broken bytes and pads or truncates to T coefficients. *Constrained* masks greedy decoding so the output must decode to exactly T coefficients. Neither file is imported by `train.py` or `sweep.py`.
