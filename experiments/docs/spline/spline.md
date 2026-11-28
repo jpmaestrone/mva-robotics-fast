@@ -42,4 +42,17 @@ MPLCONFIGDIR=/tmp/fast-matplotlib-cache .venv-spline/bin/python -m experiments.s
 
 A single run: `.venv-spline/bin/python -m experiments.spline.train --tokenizer fast --timesteps 200 --seed 0`. Outputs go to `outputs/spline/<tokenizer>-T<rate>-seed<seed>/metrics.json` (Git-ignored); the plot script writes `prediction_mse.png`, `examples.png` and `summary.md` there. On the M5, 800-token sequences take about 1.1 s (naive) to 1.5 s (DCT-only) per training step, so those two runs take 3–4 hours each at 10,000 steps; every FAST run takes a few minutes. The whole grid takes about 12 hours.
 
+### FAST decode policies
+
+This is separate from the compute-matched runs. It keeps the grid's 10,000-step setup and changes only how a trained FAST model's output is decoded. [decoding.py](../../spline/decoding.py) adds two policies next to the official one, which turns an invalid sequence into all zeros. *Repair* drops broken bytes and pads or truncates to T coefficients. *Constrained* masks greedy decoding so the output must decode to exactly T coefficients. Neither file is imported by `train.py` or `sweep.py`.
+
+Retrain one FAST configuration with the saved model, then score it under all three policies. This writes `decoding.json` next to the model:
+
+```sh
+.venv-spline/bin/python -m experiments.spline.train --tokenizer fast --timesteps 200 --seed 0 --save-model --output-root outputs/spline-decoding
+.venv-spline/bin/python -m experiments.spline.decode_eval outputs/spline-decoding/fast-T200-seed0
+```
+
+`sh experiments/spline/run_decoding_after_grid.sh <PID>` waits for the given process, such as a running grid, to exit, then runs every T from 25 to 800 with seeds 0–2. All 18 runs take about 1.5 hours on the M5. Outputs are in `outputs/spline-decoding/` (Git-ignored).
+
 Results and limitations are in the [experiment log](../../../docs/experiment-log/spline.md).

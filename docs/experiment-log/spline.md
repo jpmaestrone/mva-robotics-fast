@@ -53,8 +53,39 @@ With 10,000 steps, FAST's error on decodable sequences at T = 200 was 5.1e-4 and
 
 **Tail failures grow with rate for FAST.** Gross failures rose from 0.2% to 4.1%, almost all of them decode failures: the predicted tokens expanded to the wrong number of coefficients (too few or too many, e.g. 17 and 19 of 1,000 at T = 800) or contained a partial UTF-8 character. Binning cannot fail to decode and had ≤ 0.2% gross failures. DCT-only also showed a small tail at high rates (0.8% at T = 800), consistent with one wrong low-frequency coefficient shifting the whole curve.
 
-**A silent failure in the official decoding scheme.** When a predicted sequence contains a partial two-byte character but still decodes to the right number of characters, the Unicode replacement character U+FFFD is read as a coefficient: 65,533 − 140 = 65,393, i.e. about 6,539 after dividing by the scale. Nothing raises an error, and the decoded chunk has an enormous spike: per-spline MSE reached 8.6e5 (T = 100, seed 1) and 5.4e4 (T = 800). This happened in 3 of 42,000 test predictions but sets the mean (e.g. FAST mean MSE 2.9e2 at T = 100). Our FAST mirrors the official `decode`, which has no check for U+FFFD, so a FAST-trained policy could output such a chunk unless the caller validates it. 78 of the 1,024 BPE tokens at T = 100 decode to a partial character on their own.
+**A silent failure in the official decoding scheme.** When a predicted sequence contains a partial two-byte character but still decodes to the right number of characters, the Unicode replacement character U+FFFD is read as a coefficient: at T = 100, whose training minimum is −99, that is 65,533 − 99 = 65,434, or about 6,543 after dividing by the scale. The offset is the training minimum, so it differs with T. Nothing raises an error, and the decoded chunk has an enormous spike: per-spline MSE reached 8.6e5 (T = 100, seed 1) and 5.4e4 (T = 800). This happened in 3 of 42,000 test predictions but sets the mean (e.g. FAST mean MSE 2.9e2 at T = 100). Our FAST mirrors the official `decode`, which has no check for U+FFFD, so a FAST-trained policy could output such a chunk unless the caller validates it. 78 of the 1,024 BPE tokens at T = 100 decode to a partial character on their own.
 
-**Limitations.** One synthetic 1-D task, one model size and one training budget; one seed at T = 400 and 800; no hyperparameter tuning per tokenizer. The paper does not specify its model or budget, so this is a qualitative replication of Fig. 3, not a reproduction. Only greedy decoding was tested; constrained decoding that rules out invalid sequences was not.
+**Limitations.** One synthetic 1-D task, one model size and one training budget; one seed at T = 400 and 800; no hyperparameter tuning per tokenizer. The paper does not specify its model or budget, so this is a qualitative replication of Fig. 3, not a reproduction. Only greedy decoding was tested. Repair and constrained decoding were tested afterwards on retrained models; see the next entry.
 
 [Plot](../../outputs/spline/prediction_mse.png) · [Examples](../../outputs/spline/examples.png) · [Summary table](../../outputs/spline/summary.md) · run log `outputs/spline/grid.log` (all Git-ignored).
+
+## 28 Nov 2026 — FAST decode policies
+
+**Question:** How much of FAST's mean error comes from malformed outputs rather than poor predictions, and can decoding remove it?
+
+This keeps the grid's equal-steps training (10,000 steps) and changes only decoding. It is separate from the compute-matched sweep, which changes the training budget and is recorded on its own.
+
+**Setup:** after the grid finished, every FAST configuration was retrained with `--save-model` into `outputs/spline-decoding/`: T = 25–800 with seeds 0–2. Seeds 1 and 2 at T = 400 and 800 are new. Each saved model was scored on the same 1,000 test splines under three policies ([decoding.py](../../experiments/spline/decoding.py), [decode_eval.py](../../experiments/spline/decode_eval.py)):
+
+- *Official:* an invalid sequence becomes all zeros, as in the released processor.
+- *Repair:* the same greedy output. Drop broken bytes and characters outside the coefficient alphabet, then pad missing high-frequency coefficients with zero or truncate extra ones.
+- *Constrained:* greedy decoding masked so the output must decode to exactly T coefficients from the alphabet. EOS is allowed only at T.
+
+Checks: the mask admitted all 1,000 true test sequences at T = 25 and 200. Repair matched the official decode on every valid sequence. Every reloaded model reproduced the official MSE saved by its training run. MPS training is not bitwise deterministic, so these models are not identical to the grid's FAST runs. The retrains ran from 23:53 to 01:33, overlapping the compute-matched sweep on the same GPU. That inflates the sweep's wall-clock times for that period but not its step, position or FLOP counts.
+
+| T | Official mean | Repair mean | Constrained mean | Median (all policies) | Invalid, official | Invalid, constrained | Naive mean (grid) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 25 | 1.2e-3 | 8.7e-4 | 8.8e-4 | 6.8e-4 | 0.1% | 0.0% | 7.9e-5 |
+| 50 | 3.6e-3 | 6.2e-4 | 1.4e-3 | 4.3e-4 | 0.7% | 0.0% | 2.7e-4 |
+| 100 | 5.7e+2 | 1.5e-3 | 9.5e-4 | 2.8e-4 | 0.5% | 0.0% | 2.2e-4 |
+| 200 | 5.9e-3 | 1.1e-3 | 1.1e-3 | 1.8e-4 | 1.4% | 0.1% | 3.9e-4 |
+| 400 | 7.7e-3 | 1.1e-3 | 8.6e-4 | 1.3e-4 | 2.0% | 0.2% | 1.3e-3 |
+| 800 | 1.4e-2 | 1.0e-3 | 1.5e-3 | 1.0e-4 | 3.9% | 0.1% | 8.4e-4 |
+
+Values are means over three seeds. The naive column is from the grid and has one seed at T = 400 and 800. Constrained decoding's remaining failures, 10 of 18,000 predictions, reached the model's position limit (twice the longest training sequence plus one) and were then repaired.
+
+- **Malformed outputs explain most of FAST's mean error.** Repair lowered the mean 1.4–14× at every T except T = 100, where it removed the U+FFFD spike, and left the medians unchanged. At T = 400 and 800, repaired FAST had a mean close to naive's and a median 2–3× lower.
+- **The U+FFFD failure recurred in the retrained T = 100 seed 1 model.** Two predictions decoded as valid with values near 1,850. Repair drops the replacement character and constrained decoding never produces it. The released FAST+ processor at revision `ec4d7aa` has the same gap: its `decode` converts characters with `ord` and checks only the shape.
+- **Repair usually beat constrained decoding.** On the 106 predictions where the two differed, repair had lower error 94 times, with median MSE 7.1e-4 against 6.2e-3. One possible reason: zero padding only removes fine detail, while forcing a sequence to continue makes the model emit coefficients outside its training distribution. We have not tested this.
+
+Exploratory: 18 models on a toy 1-D task, greedy decoding only. Outputs: `outputs/spline-decoding/` (Git-ignored); `queue.log` has every run. To reproduce one configuration, follow the `decode_eval.py` docstring. `experiments/spline/run_decoding_after_grid.sh <PID>` waits for that process to exit and then runs all of them.
