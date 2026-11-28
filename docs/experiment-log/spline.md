@@ -1,6 +1,25 @@
 # Spline prediction experiment log
 
-Setup, protocol and commands are in the [spline guide](../../experiments/docs/spline/spline.md). Unlike the ALOHA, LIBERO and SmolVLA codec studies, these runs **train** a small autoregressive model on each tokenization, testing the paper's prediction claim (Sections III–IV, Fig. 3) rather than reconstruction alone. Outputs are Git-ignored under `outputs/spline*/`.
+Setup, protocol and commands are in the [spline guide](../../experiments/docs/spline/spline.md). Unlike the ALOHA, LIBERO and SmolVLA codec studies, these runs **train** a small autoregressive model on each tokenization, testing the paper's prediction claim (Sections III–IV, Fig. 3) rather than reconstruction alone. Outputs are Git-ignored under `outputs/spline*/`; a copy of every output, including the figures, is on the [`results/spline-grid`](https://github.com/jpmaestrone/mva-robotics-fast/tree/results/spline-grid/outputs) branch.
+
+## Summary
+
+A 0.9M-parameter transformer predicts a 1-D cubic spline from its four control points, sampled at T = 25–800 steps, with three tokenizers: 256 bins per step, DCT coefficients without BPE, and FAST (DCT + BPE). Median test MSE (lower is better):
+
+| T | Tokens: bins / DCT / FAST | Same steps (10,000): bins / DCT / FAST | Same compute and updates: bins / DCT / FAST | Time per chunk: bins / FAST |
+| ---: | ---: | ---: | ---: | ---: |
+| 25 | 25 / 25 / 6 | **5.5e-5** / 5.9e-4 / 6.8e-4 | **5.8e-5** / 6.0e-4 / 6.8e-4 | 16 / 5 ms |
+| 200 | 200 / 200 / 8 | **1.5e-4** / 1.7e-4 / 1.8e-4 | 4.4e-3 / 3.8e-4 / **1.8e-4** | 128 / 7 ms |
+| 400 | 400 / 400 / 10 | 2.5e-4 / **1.1e-4** / 1.3e-4 | 3.4e-2 / 1.2e-3 / **1.3e-4** | 259 / 8 ms |
+| 800 | 800 / 800 / 13 | 3.3e-4 / **9.6e-5** / 1.0e-4 | 9.8e-2 / 3.2e-2 / **1.0e-4** | 534 / 10 ms |
+
+1. **The paper's Fig. 3 trend holds:** at equal steps, per-step bins get worse as T rises and the DCT tokenizers get better; they cross between T = 200 and 400.
+2. **BPE buys efficiency, not accuracy.** At equal steps FAST is within 15% of DCT without BPE, with 4–60× fewer tokens.
+3. **At equal compute, only FAST learns at T ≥ 200.** With FAST's budget, bins and DCT-only need 16–44× more compute to match it. Giving them as many updates (smaller batch) helps, but they stay 2–950× worse, and the gap grows with T.
+4. **FAST is 55× faster per chunk at T = 800**, and 60× faster to train.
+5. **FAST's weakness is a failure tail:** 0.2–4% of chunks decode to the wrong length or, rarely, to a huge spike (a gap in the official decoder). Repairing the output at decode time removes most of it.
+
+Key figures: [equal steps](https://github.com/jpmaestrone/mva-robotics-fast/blob/results/spline-grid/outputs/spline/prediction_mse.png) · [error vs compute](https://github.com/jpmaestrone/mva-robotics-fast/blob/results/spline-grid/outputs/spline-compute/error_vs_compute.png) · [examples at equal compute and updates](https://github.com/jpmaestrone/mva-robotics-fast/blob/results/spline-grid/outputs/spline-compute/examples_equal_updates.png) · [inference speed](https://github.com/jpmaestrone/mva-robotics-fast/blob/results/spline-grid/outputs/spline-latency/inference_speed.png). Limits: one synthetic 1-D task, one small model, no per-tokenizer tuning, one seed at T = 400 and 800 for the 10,000-step baselines. The dated entries below give the details.
 
 ## 27 Nov 2026 — 2,000-step pilot
 
