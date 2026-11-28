@@ -54,7 +54,21 @@ caffeinate -i .venv-spline/bin/python -m experiments.spline.compute_sweep > outp
 MPLCONFIGDIR=/tmp/fast-matplotlib-cache .venv-spline/bin/python -m experiments.spline.plot_compute
 ```
 
-The plot script combines these runs with the 10,000-step grid and writes `error_vs_compute.png`, `examples_equal_compute.png` (test-spline predictions at FAST's budget) and `summary.md` to `outputs/spline-compute/`.
+The plot script combines these runs with the 10,000-step grid and writes `error_vs_compute.png`, `examples_equal_compute.png` (test-spline predictions at FAST's budget), `examples_equal_updates.png` (the same with the equal-updates runs, once they exist) and `summary.md` to `outputs/spline-compute/`.
+
+At a fixed budget and batch size, longer sequences also mean fewer optimizer updates. `--equal-updates` trains bins and DCT-only at FAST's budget with a smaller batch (23, 4, 2 and 1 at T = 25, 200, 400 and 800), so they take 10,000–14,600 steps like FAST. Outputs go to `outputs/spline-equal-updates/`; `plot_compute` draws them as stars when that folder exists. The 24 runs take about 2 hours on the M5.
+
+```sh
+caffeinate -i .venv-spline/bin/python -m experiments.spline.compute_sweep --equal-updates > outputs/spline-equal-updates/sweep.log 2>&1
+```
+
+### Inference speed
+
+[latency.py](../../spline/latency.py) times the generation of one chunk at batch size 1 with the KV cache, generating as many tokens as the trained grid model did on average. Latency does not depend on the trained weights, so it uses freshly initialized models of the same size. It also plots the grid's logged training times. Run it while nothing else uses the GPU; it takes about 2 minutes and writes `inference_speed.png`, `summary.md` and `latency.json` to `outputs/spline-latency/`.
+
+```sh
+MPLCONFIGDIR=/tmp/fast-matplotlib-cache .venv-spline/bin/python -m experiments.spline.latency
+```
 
 ### FAST decode policies
 

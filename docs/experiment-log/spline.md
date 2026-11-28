@@ -115,6 +115,45 @@ At 0.1× every tokenizer at T ≥ 200 fails (median ≥ 0.14).
 - **At T = 25 there is no advantage.** FAST compresses 25 coefficients to about 6 tokens, but bins still have the lowest error at every budget, and DCT-only matches FAST at 1×.
 - **FAST keeps a failure tail.** At T = 800 and 1×, 4.1% of FAST's predictions are gross failures, against about 97% for the baselines at the same budget. The decode-policy entry above shows that repair removes most of this tail.
 
-**Caveat:** at a fixed budget and batch size, a longer sequence means fewer optimizer steps, so the baselines get 228 updates at T = 800 against FAST's 10,000. That is how sequence length costs compute in practice, but this sweep does not separate "fewer tokens to learn" from "more updates for the same compute". A smaller batch for the baselines would equalize updates; we have not run it.
+**Caveat:** at a fixed budget and batch size, a longer sequence means fewer optimizer steps, so the baselines get 228 updates at T = 800 against FAST's 10,000. That is how sequence length costs compute in practice, but this sweep does not separate "fewer tokens to learn" from "more updates for the same compute". The equal-updates control below tests this.
 
 This supports the paper's efficiency argument (Sec. VI-D) on the toy task. It does not show that BPE improves accuracy when compute is unlimited. Exploratory: 1-D splines, a 0.9M-parameter model, greedy decoding. Outputs: `outputs/spline-compute/` (Git-ignored), with `sweep.log` and `sweep-T400.log`.
+
+## 28 Nov 2026 — Equal-updates control
+
+**Question:** at equal compute and batch size 64, the bin and DCT-only models got far fewer optimizer updates than FAST (228 against 10,000 at T = 800). Is FAST's advantage only a matter of update count?
+
+**Setup:** `compute_sweep.py --equal-updates` trains bins and DCT-only at FAST's 10,000-step budget in positions, with the batch shrunk so they take about as many steps as FAST: batch 23, 4, 2 and 1 (10,100, 10,300, 12,000 and 14,600 steps) at T = 25, 200, 400 and 800, seeds 0–2. Learning rate and schedule are unchanged (3e-4, warmup + cosine). 24 runs, all completed; outputs in `outputs/spline-equal-updates/`. They appear as stars in `error_vs_compute.png`.
+
+Median test MSE, mean over seeds (gross failures in brackets). FAST is the grid run at the same budget (one seed at T = 400 and 800):
+
+| T | Batch | Bins, equal updates | DCT-only, equal updates | FAST | Bins / FAST | DCT-only / FAST |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 25 | 23 | 5.8e-5 (0.0%) | 6.0e-4 (0.1%) | 6.8e-4 (0.2%) | 0.09× | 0.9× |
+| 200 | 4 | 4.4e-3 (1.0%) | 3.8e-4 (0.3%) | 1.8e-4 (1.3%) | 24× | 2.1× |
+| 400 | 2 | 3.4e-2 (35%) | 1.2e-3 (4.2%) | 1.3e-4 (2.4%) | 250× | 9× |
+| 800 | 1 | 9.8e-2 (75%) | 3.2e-2 (33%) | 1.0e-4 (4.1%) | 950× | 310× |
+
+- **Update count explains a large part of the equal-compute gap, but not all of it.** More updates moved the baselines from about 0.3 (nothing learned) to 4e-4–1e-1. At T = 25 they match their 10,000-step batch-64 results, so there batch 23 costs nothing.
+- **The remaining gap grows with T.** With the same compute and about the same number of updates, DCT-only is 2× worse than FAST at T = 200 and 310× worse at T = 800; bins are 24× and 950× worse. Each long-sequence update sees only one or two examples, so the gradient is much noisier than FAST's batch of 64.
+- **DCT-only beats bins at every T ≥ 200 here**, as in the grid's high-rate results, so the DCT itself helps once the model sees enough updates.
+
+**Caveat:** this control trades the update gap for a batch-size gap; the learning rate was not retuned for batch 1–4, which could favour or hurt the baselines. Neither control alone isolates sequence length, but both point the same way: at the same compute, the 800-token tokenizers cannot catch up with FAST's 13-token sequences.
+
+## 28 Nov 2026 — Inference speed
+
+**Setup:** [latency.py](../../experiments/spline/latency.py) times greedy generation of one chunk at batch size 1 with the KV cache on the M5 (MPS), median of 10 repeats after 2 warm-ups, with nothing else on the GPU. Each model generates as many tokens as the trained grid model did on average (T for bins and DCT-only; FAST's mean plus EOS). Latency does not depend on the weights, so freshly initialized models of the grid's size are timed. Training times are the grid's logged wall-clock times, averaged over seeds.
+
+| T | Tokens: bins / DCT-only / FAST | Latency per chunk: bins / DCT-only / FAST | Training, 10,000 steps: bins / DCT-only / FAST |
+| ---: | ---: | ---: | ---: |
+| 25 | 25 / 25 / 7 | 16 / 17 / 5.3 ms | 2.9 / 2.7 / 2.3 min |
+| 100 | 100 / 100 / 8 | 64 / 64 / 5.9 ms | 9.0 / 9.1 / 2.3 min |
+| 200 | 200 / 200 / 9 | 128 / 128 / 6.5 ms | 23 / 22 / 2.6 min |
+| 400 | 400 / 400 / 11 | 259 / 260 / 7.8 ms | 62 / 57 / 2.6 min |
+| 800 | 800 / 800 / 14 | 534 / 535 / 9.7 ms | 188 / 190 / 3.1 min |
+
+- **Latency grows linearly with the number of tokens.** Bins and DCT-only take about 0.67 ms per token; FAST's token count grows only from 7 to 14, so it stays under 10 ms. At T = 800 FAST is 55× faster per chunk.
+- **Training time follows the same pattern**, with attention's quadratic cost on top: 60× at T = 800.
+- For a robot, a 535 ms chunk cannot be replanned faster than about twice per second, whereas 10 ms fits a 50 Hz control loop. This is the practical side of the paper's efficiency argument.
+
+Single machine, small model, batch 1; absolute times depend on hardware. Outputs: `outputs/spline-latency/` (Git-ignored).

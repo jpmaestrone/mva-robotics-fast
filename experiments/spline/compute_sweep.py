@@ -11,7 +11,13 @@ Each tokenizer is trained at fractions of that reference with `train.py --token-
 fraction 1 is the existing grid run. Positions ignore attention's quadratic cost, which favours
 the long-sequence tokenizers, so this comparison is conservative for FAST.
 
+At a fixed budget and batch size, long sequences also get fewer optimizer updates (228 against
+FAST's 10,000 at T = 800). `--equal-updates` separates the two: bins and DCT-only get the reference
+budget with the batch size shrunk so they take about 10,000 steps, like FAST
+(batch = round(reference / (10,000 x (5 + T))), at least 1).
+
     .venv-spline/bin/python -m experiments.spline.compute_sweep
+    .venv-spline/bin/python -m experiments.spline.compute_sweep --equal-updates
 """
 
 import argparse
@@ -40,12 +46,30 @@ def main():
     parser.add_argument("--timesteps", nargs="+", type=int, default=[25, 200, 400, 800])
     parser.add_argument("--fractions", nargs="+", type=float, default=[0.1, 0.3, 1.0])
     parser.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
-    parser.add_argument("--output-root", type=Path, default=Path("outputs/spline-compute"))
+    parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--equal-updates", action="store_true",
+                        help="bins and DCT-only at the reference budget with about 10,000 steps (smaller batch)")
     args = parser.parse_args()
+    if args.output_root is None:
+        args.output_root = Path("outputs/spline-equal-updates" if args.equal_updates else "outputs/spline-compute")
 
     budgets = {T: reference_budget(T) for T in args.timesteps}
     for T, budget in budgets.items():
         print(f"T={T}: reference budget {budget:.4g} positions", flush=True)
+    if args.equal_updates:
+        for T in sorted(args.timesteps):
+            batch = max(1, round(budgets[T] / (REFERENCE_STEPS * (N_PREFIX + 1 + T))))
+            for tok in ("dct", "naive"):
+                for seed in args.seeds:
+                    name = f"{tok}-T{T}-seed{seed}-budget1-batch{batch}"
+                    if (args.output_root / name / "metrics.json").exists():
+                        print(f"skip {name}", flush=True)
+                        continue
+                    subprocess.run([sys.executable, "-m", "experiments.spline.train", "--tokenizer", tok,
+                                    "--timesteps", str(T), "--seed", str(seed), "--token-budget", repr(budgets[T]),
+                                    "--batch-size", str(batch), "--output-root", str(args.output_root),
+                                    "--run-name", name], check=True)
+        return
     # Cheapest first: FAST, then the long-sequence tokenizers; small budgets before large ones.
     runs = [(tok, T, f, seed) for tok in ("fast", "dct", "naive") for f in sorted(args.fractions)
             for T in sorted(args.timesteps) for seed in args.seeds
