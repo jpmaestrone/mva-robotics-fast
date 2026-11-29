@@ -1,5 +1,7 @@
 # Experiment guides
 
+For the five experiment families, main results, and candidate poster figures, see the [experiment overview](overview.md).
+
 Start with the [ALOHA setup](aloha/aloha-setup.md), then choose an experiment:
 
 - [FAST+ versus binning](aloha/aloha-codecs.md)
