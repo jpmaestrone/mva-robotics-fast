@@ -1,5 +1,6 @@
 """Prepare the poster's local figures from saved outputs without running codecs."""
 
+import argparse
 import json
 from pathlib import Path
 from shutil import copyfile
@@ -11,13 +12,82 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, NullLocator
 from PIL import Image
 
-OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUTS = ROOT / "outputs"
 ASSETS = Path(__file__).resolve().parent / "assets"
 METHODS = (
     ("fast", "#006b80", "o"),
     ("bins_stride_25", "#a94913", "s"),
     ("bins_stride_1", "#535b83", "^"),
 )
+
+
+def save_svg(figure, filename):
+    """Save a vector plot with deterministic whitespace for the repository."""
+    path = ASSETS / filename
+    figure.savefig(path, metadata={"Date": None})
+    path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
+    plt.close(figure)
+
+
+def result_rows(filename, heading, count):
+    """Read the first numeric table after a named heading in an experiment log."""
+    log = (ROOT / "docs/experiment-log" / filename).read_text()
+    section = log.split(f" — {heading}\n", 1)[1].split("\n## ", 1)[0]
+    rows = []
+    for line in section.splitlines():
+        cells = [cell.strip() for cell in line.split("|")[1:-1]]
+        if cells and cells[0].isdigit():
+            rows.append(cells)
+    if len(rows) != count:
+        raise ValueError(f"Expected {count} result rows after {heading!r} in {filename}.")
+    return rows
+
+
+def plot_learning_curves():
+    """Plot constrained FAST, DCT-only and bin results from the tracked logs."""
+    gates = result_rows("frequency-sweep.md", "Gates task: full sweep, seeds 1–3", 4)
+    splines = result_rows("spline.md", "10,000-step grid", 6)
+    plots = (
+        ("gates", [int(row[0]) for row in gates],
+         [[float(cell.split(" / ")[1].split()[0]) for cell in row[1:4]] for row in gates],
+         "Control frequency (Hz)", "Mean tracking error (mm)", (6.3, 2.9)),
+        ("spline", [int(row[0]) for row in splines],
+         [[float(cell.strip("*")) for cell in row[2:5]] for row in splines],
+         "Samples per curve (log scale)", "Median prediction MSE (log scale)", (5.1, 2.9)),
+    )
+    styles = (
+        ("Per-step bins", METHODS[1][1], "s", "-"),
+        ("DCT-only", METHODS[2][1], "^", "--"),
+        ("FAST", METHODS[0][1], "o", "-"),
+    )
+    with plt.rc_context({"font.size": 10, "font.family": "DejaVu Sans", "text.color": "#162a3a",
+                         "svg.hashsalt": "poster-learning"}):
+        for name, rates, values, xlabel, ylabel, size in plots:
+            figure, axis = plt.subplots(figsize=size)
+            figure.subplots_adjust(left=0.15, right=0.958, bottom=0.205, top=0.77)
+            for column, (label, color, marker, line) in enumerate(styles):
+                axis.plot(rates, [row[column] for row in values], label=label, color=color,
+                          marker=marker, linestyle=line, linewidth=1.65, markersize=5.3,
+                          markerfacecolor="white" if line == "--" else color)
+            if name == "spline":
+                axis.set(xscale="log", yscale="log", ylim=(4.3e-5, 8e-4))
+                axis.set_yticks([5e-5, 1e-4, 2e-4, 5e-4], ["0.00005", "0.0001", "0.0002", "0.0005"])
+                axis.yaxis.set_minor_locator(NullLocator())
+                axis.xaxis.set_minor_locator(NullLocator())
+            else:
+                axis.set(ylim=(0, 10.6), yticks=[0, 2.5, 5, 7.5, 10])
+            axis.set_xticks(rates, [str(rate) for rate in rates])
+            axis.set_xlabel(xlabel, weight="bold")
+            figure.text(0.04, 0.949, ylabel, weight="bold", va="top")
+            axis.legend(loc="lower left", bbox_to_anchor=(-0.065, 0.997), ncol=3,
+                        frameon=False, fontsize=9, borderaxespad=0, columnspacing=1.35)
+            axis.set_axisbelow(True)
+            axis.grid(axis="y", color="#dce5e9", linewidth=0.8)
+            axis.spines[["top", "right"]].set_visible(False)
+            for edge in ("left", "bottom"):
+                axis.spines[edge].set_color("#8997a3")
+            save_svg(figure, f"{name}-learning.svg")
 
 
 def plot_aloha(result):
@@ -35,7 +105,7 @@ def plot_aloha(result):
     }
     with plt.rc_context(style):
         figure, (detail, full) = plt.subplots(
-            1, 2, figsize=(7.3, 4.02), sharey=True,
+            1, 2, figsize=(7.3, 3.35), sharey=True,
             gridspec_kw={"width_ratios": [2.12, 1]},
         )
         figure.subplots_adjust(left=0.154, right=0.983, top=0.91, bottom=0.17, wspace=0.09)
@@ -95,8 +165,7 @@ def plot_aloha(result):
                     arrowprops={"arrowstyle": "-", "color": color, "lw": 0.6} if crowded else None,
                 )
 
-        figure.savefig(ASSETS / "aloha-rate-distortion.svg", metadata={"Date": None})
-        plt.close(figure)
+        save_svg(figure, "aloha-rate-distortion.svg")
 
 
 def plot_trajectory(source):
@@ -131,9 +200,15 @@ def copy_libero_frames():
 
 
 def main():
-    """Build local assets from the ALOHA JSON, trajectory plot, SO100 SVG, and GIF."""
-    aloha = OUTPUTS / "aloha-insertion-held-out"
+    """Build learning plots from the logs and optionally refresh robot-action figures."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--learning-only", action="store_true", help="only plot the logged spline and gates results")
+    args = parser.parse_args()
     ASSETS.mkdir(exist_ok=True)
+    plot_learning_curves()
+    if args.learning_only:
+        return
+    aloha = OUTPUTS / "aloha-insertion-held-out"
     plot_aloha(json.loads((aloha / "test.json").read_text()))
     plot_trajectory(aloha / "trajectories.png")
     copyfile(OUTPUTS / "smolvla-so100-poster.svg", ASSETS / "so100-paired.svg")

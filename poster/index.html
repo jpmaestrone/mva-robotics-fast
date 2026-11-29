@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Juan Pedro Maestrone and Pedro Pertusso">
-  <title>How well does FAST+ compress robot action chunks?</title>
+  <title>When does FAST help with robot actions?</title>
   <link rel="stylesheet" href="poster.css">
 </head>
 <body>
@@ -14,9 +14,9 @@
       <p>MVA Robotics <span>Research poster</span></p>
       <p>3 December 2026 <span>Inria Paris</span></p>
     </div>
-    <h1>How well does <em>FAST+</em> compress<br>robot action chunks?</h1>
+    <h1>When does <em>FAST</em> help with robot actions?</h1>
     <p class="authors">Juan Pedro Maestrone <span>·</span> Pedro Pertusso</p>
-    <p class="context">An <strong>action chunk</strong> is a short sequence of future robot commands.</p>
+    <p class="context">An <strong>action chunk</strong> is a short sequence of future commands. At high rates, nearby commands often look alike.</p>
   </header>
 
   <section class="method" aria-labelledby="method-title">
@@ -33,7 +33,7 @@
       </div>
       <div class="routes">
         <div class="route fast-route">
-          <p class="route-name">FAST+ <span>Frequency domain</span></p>
+          <p class="route-name">FAST <span>Frequency domain</span></p>
           <ol class="steps">
             <li>
               <svg viewBox="0 0 132 38" aria-hidden="true">
@@ -44,7 +44,7 @@
             </li>
             <li>
               <div class="signal" aria-hidden="true"><span>7</span><span>3</span><span>−1</span><span>0</span><span>0</span></div>
-              <h3>Quantize</h3><p>Multiply by 10 and round</p>
+              <h3>Quantize</h3><p>Scale and round coefficients</p>
             </li>
             <li>
               <div class="signal merged" aria-hidden="true"><span>7, 3</span><span>−1</span><span>0, 0</span></div>
@@ -79,8 +79,36 @@
         </div>
       </div>
     </div>
-    <p class="note method-note">ALOHA inputs are clipped to [−1, 1]. FAST+ decoding reverses BPE, rescales and applies the inverse DCT. Adapted from Pertsch et al. (2025), Fig. 4.</p>
+    <p class="note method-note">We fit FAST on the learning tasks and use the released FAST+ for robot actions. Method adapted from Pertsch et al. (2025), Fig. 4.</p>
   </section>
+
+  <div class="learning">
+    <section class="panel gates" aria-labelledby="gates-title">
+      <p class="kicker">Closed-loop control-frequency sweep</p>
+      <h2 id="gates-title">FAST tracks through tight gates</h2>
+      <p class="detail">2D tracing · 3 training seeds · 100 test states per run</p>
+      <figure class="learning-plot">
+        <img src="assets/gates-learning.svg" alt="Across frequencies from 10 to 100 Hz, mean tracking error rises for per-step bins. DCT-only and constrained FAST stay below 2.5 mm at every rate.">
+      </figure>
+      <div class="gate-stats" aria-label="Gate success at 100 hertz">
+        <b>100 Hz success</b>
+        <span><strong>3%</strong> Bins</span>
+        <span><strong>87%</strong> DCT-only</span>
+        <span><strong>98%</strong> FAST</span>
+      </div>
+      <p class="note">At 100 Hz, constrained FAST used 15.3 tokens per chunk against 200 for either baseline. All codecs trained for 15,000 updates.</p>
+    </section>
+    <section class="panel spline" aria-labelledby="spline-title">
+      <p class="kicker">Prediction · paper Figure 3</p>
+      <h2 id="spline-title">Spline prediction</h2>
+      <p class="detail">Four points → cubic curve · 0.9M Transformer · 10,000 updates</p>
+      <figure class="learning-plot">
+        <img src="assets/spline-learning.svg" alt="Median prediction error for bins rises as the number of samples per curve increases. DCT-only and FAST improve and overtake bins between 200 and 400 samples.">
+      </figure>
+      <p class="spline-takeaway"><strong>13.4 vs. 800</strong> tokens per curve at 800 samples</p>
+      <p class="note">DCT-based codecs overtake bins at high rates. One seed at 400 and 800 samples. FAST had 3.9% decode failures at 800.</p>
+    </section>
+  </div>
 
   <section class="panel aloha" aria-labelledby="aloha-title">
     <div class="result-heading">
@@ -128,60 +156,51 @@
     <section class="panel libero" aria-labelledby="libero-title">
       <p class="kicker">Closed-loop simulation</p>
       <h2 id="libero-title">LIBERO</h2>
-      <p class="detail">24 paired rollouts · FAST+ applied after prediction</p>
-      <figure class="paired-views">
-        <div class="rollout-frames">
-          <div>
-            <img src="assets/libero-baseline-last.png" alt="The gripper is above the empty plate at the end of the uncompressed rollout.">
-            <p>Uncompressed <b>Failed</b></p>
+      <p class="detail">24 exploratory pairs · one policy · FAST+ after prediction</p>
+      <div class="libero-results">
+        <figure class="paired-views">
+          <div class="rollout-frames">
+            <div>
+              <img src="assets/libero-baseline-last.png" alt="The gripper is above the empty plate at the end of the uncompressed rollout.">
+              <p>Original <b>Failed</b></p>
+            </div>
+            <div>
+              <img src="assets/libero-fast-last.png" alt="The black bowl is on the plate at the end of the FAST+ rollout.">
+              <p>FAST+ <b>Succeeded</b></p>
+            </div>
           </div>
-          <div>
-            <img src="assets/libero-fast-last.png" alt="The black bowl is on the plate at the end of the FAST+ rollout.">
-            <p>FAST+ <b>Succeeded</b></p>
-          </div>
-        </div>
-        <figcaption>Bowl onto plate · same start and seed · final saved frames</figcaption>
-      </figure>
-      <table class="successes" aria-label="Successful rollouts by LIBERO suite">
-        <thead><tr><th scope="col">Successes</th><th scope="col">Uncompressed</th><th scope="col">FAST+</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Spatial</th><td><span class="bar" style="--share: 83.33%">5/6</span></td><td><span class="bar">6/6</span></td></tr>
-          <tr><th scope="row">Goal</th><td><span class="bar">6/6</span></td><td><span class="bar">6/6</span></td></tr>
-          <tr><th scope="row">Object</th><td><span class="bar" style="--share: 91.67%">11/12</span></td><td><span class="bar">12/12</span></td></tr>
-        </tbody>
-      </table>
-      <p class="note">Exploratory · one policy · FAST+ scale 10</p>
-      <div class="offline-libero">
-        <p class="kicker">Offline · 124 Spatial and Goal chunks</p>
-        <table class="token-rates" aria-label="Mean tokens per chunk for saved LIBERO actions">
-          <thead><tr><th scope="col">Codec</th><th scope="col">Tokens per chunk</th></tr></thead>
+          <figcaption>Bowl onto plate · paired final frames</figcaption>
+        </figure>
+        <table class="successes" aria-label="Successful rollouts by LIBERO suite">
+          <thead><tr><th scope="col">Successes</th><th scope="col">Original</th><th scope="col">FAST+</th></tr></thead>
           <tbody>
-            <tr><th scope="row">FAST+ (scale 80)</th><td><span class="bar" style="--share: 50.34%">35.2</span></td></tr>
-            <tr><th scope="row">Full-rate bins</th><td><span class="bar">70</span></td></tr>
+            <tr><th scope="row">Spatial</th><td><span class="bar" style="--share: 83.33%">5/6</span></td><td><span class="bar">6/6</span></td></tr>
+            <tr><th scope="row">Goal</th><td><span class="bar">6/6</span></td><td><span class="bar">6/6</span></td></tr>
+            <tr><th scope="row">Object</th><td><span class="bar" style="--share: 91.67%">11/12</span></td><td><span class="bar">12/12</span></td></tr>
           </tbody>
         </table>
-        <p class="note">MSE 1.31 × 10⁻⁵ vs. 1.68 × 10⁻⁵. Binning clips inputs.</p>
       </div>
     </section>
 
     <section class="panel so100" aria-labelledby="so100-title">
       <p class="kicker">Offline reconstruction</p>
       <h2 id="so100-title">SmolVLA on SO100</h2>
-      <p class="detail">500 fine-tuning steps · 30 chunks · 10 held-out episodes</p>
-      <div class="stat">
-        <strong>25%</strong>
-        <p>lower normalized MSE<br>vs. subsampled bins</p>
+      <p class="detail">500 fine-tuning steps · 10 held-out episodes</p>
+      <div class="so100-results">
+        <div>
+          <div class="stat"><strong>25%</strong><p>lower MSE</p></div>
+          <p class="so100-bits"><b>283 vs. 288</b><br>estimated bits per chunk</p>
+        </div>
+        <figure class="so100-figure">
+          <img src="assets/so100-paired.svg" alt="Ten paired held-out SO100 episode means. FAST+ has lower normalized reconstruction MSE in every episode at 283 estimated bits per chunk against 288 for subsampled bins.">
+        </figure>
       </div>
-      <figure class="so100-figure">
-        <img src="assets/so100-paired.svg" alt="Paired normalized reconstruction MSE for each held-out SO100 episode from 35 to 44. FAST+ uses a mean of 283 estimated bits per chunk, and subsampled binning uses 288.">
-        <figcaption><strong>283 vs. 288</strong> estimated bits per chunk</figcaption>
-      </figure>
-      <p class="note">Log MSE axis · fixed-width estimates (11 vs. 8 bits per token). Coding bounds explored on the same predictions.</p>
+      <p class="note">Compared with subsampled bins. Coding bounds explored on the same predictions.</p>
     </section>
   </div>
 
-  <footer class="closing ruled">
-    <p class="note">Pertsch et al. report that π₀-FAST matched diffusion-based π₀ on their policy benchmark with about one-fifth the training GPU hours.</p>
+  <footer class="closing">
+    <p class="note">The paper evaluates trained vision–language–action models. Our learning tests use synthetic tasks, and the robot comparisons use FAST+ on existing actions.</p>
     <p class="note">Pertsch et al. (2025), <cite>FAST: Efficient Action Tokenization for Vision-Language-Action Models</cite>. <a href="https://arxiv.org/abs/2501.09747">arXiv:2501.09747</a></p>
   </footer>
 </main>
