@@ -4,7 +4,7 @@
 :root {
   --paper: 594mm;
   --layout-width: 841mm;
-  --margin: 26mm;
+  --margin: 22mm;
   --ink: #13283b;
   --muted: #3c5162;
   --fast: #006b80;
@@ -18,7 +18,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { color: var(--ink); background: #dce5e9; }
 body { margin: 0; font: 29pt/1.18 "Avenir Next", "Segoe UI", Arial, sans-serif; }
-p, h1, h2, h3, figure, ol, ul { margin: 0; }
+p, h1, h2, h3, figure, ol, ul, dl, dd { margin: 0; }
 img { display: block; max-width: 100%; }
 h1, h2, h3 { letter-spacing: -0.035em; }
 h2 { font-size: 54pt; line-height: 1; }
@@ -29,28 +29,28 @@ figcaption, .note { color: var(--muted); font-size: 23pt; line-height: 1.18; }
   width: var(--layout-width);
   zoom: calc(var(--paper) / var(--layout-width));
   margin-inline: auto;
-  padding: 20mm var(--margin) 20mm;
+  padding: 16mm var(--margin) 16mm;
   display: grid;
-  gap: 8mm;
+  gap: 7mm;
   background: var(--paper-color);
 }
 
 .hero {
   background: var(--ink);
   color: white;
-  padding: 8mm 12mm 10mm;
+  padding: 6mm 12mm 7mm;
   border-left: 4mm solid var(--lime);
 }
 .masthead {
   display: flex;
   justify-content: space-between;
   border-bottom: 0.5mm solid #617486;
-  padding-bottom: 5mm;
+  padding-bottom: 3mm;
   font: 700 23pt/1.1 "Menlo", "DejaVu Sans Mono", monospace;
   text-transform: uppercase;
 }
 .masthead span { color: #d1dfe9; font-weight: 400; margin-left: 4mm; }
-h1 { margin: 5mm 0 4mm; font-size: 103pt; line-height: 0.98; letter-spacing: -0.055em; }
+h1 { margin: 3mm 0; font-size: 103pt; line-height: 0.98; letter-spacing: -0.055em; }
 h1 em { color: var(--lime); font-style: normal; }
 .authors { font-size: 35pt; font-weight: 650; }
 .authors span { color: var(--lime); padding-inline: 2mm; }
@@ -96,7 +96,16 @@ h1 em { color: var(--lime); font-style: normal; }
   padding: 0;
   list-style: none;
 }
-.steps li { position: relative; background: var(--route-fill); padding: 3.5mm 5mm 4mm; }
+.steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54mm;
+  align-content: center;
+  column-gap: 3mm;
+  min-height: 30mm;
+  background: var(--route-fill);
+  padding: 3.5mm 5mm;
+}
 .steps li::before {
   content: "→";
   position: absolute;
@@ -107,12 +116,21 @@ h1 em { color: var(--lime); font-style: normal; }
   font-size: 26pt;
   font-weight: 750;
 }
-.steps svg, .signal { display: flex; width: 100%; height: 18mm; margin-bottom: 2mm; color: var(--route-color); }
-.signal { align-items: center; justify-content: center; gap: 2mm; }
+.steps h3, .steps p { grid-column: 1; }
+.steps svg, .signal {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  display: flex;
+  width: 100%;
+  height: 18mm;
+  color: var(--route-color);
+}
+.signal { align-items: center; justify-content: center; gap: 1.5mm; }
 .signal span {
-  padding: 0.5mm 2mm;
+  padding: 0.5mm 1.1mm;
   border: 0.45mm solid currentColor;
-  font: 650 20pt/1.2 "Menlo", "DejaVu Sans Mono", monospace;
+  font: 650 19pt/1.2 "Menlo", "DejaVu Sans Mono", monospace;
+  white-space: nowrap;
 }
 .signal.merged span { color: white; background: var(--route-color); border-color: var(--route-color); }
 .method-note { margin-top: 3mm; }
@@ -197,43 +215,41 @@ thead th { font-size: 22pt; line-height: 1.08; }
 .full-line::before { color: #2ca02c; }
 .result-note { margin-top: 4mm; }
 
-.supporting { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+.supporting { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
 .supporting h2 { font-size: 43pt; }
-.supporting .detail { font-size: 22pt; }
+.supporting .detail { font-size: 23pt; }
 
-.libero-results { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4mm; margin-top: 5mm; }
+.paired-views, .so100-figure { margin-top: 4mm; }
 .rollout-frames { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
-.rollout-frames img { width: 100%; }
+.rollout-frames img { width: 100%; aspect-ratio: 1.55; object-fit: cover; object-position: center 68%; }
 .rollout-frames p {
-  padding: 1.5mm 2mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  padding: 1.5mm 3mm;
   background: #e4daee;
-  color: var(--ink);
-  font-size: 20pt;
+  font-size: 23pt;
   font-weight: 650;
 }
-.rollout-frames b { display: block; }
 .rollout-frames div:last-child p { background: #dbefe8; }
 .rollout-frames div:last-child b { color: #00654e; }
-.paired-views figcaption { margin-top: 2mm; font-size: 20pt; }
+.paired-views figcaption { margin-top: 2mm; }
 
-.successes { align-self: start; table-layout: fixed; text-align: center; }
-.successes th:first-child { width: 35%; }
-.successes th, .successes td { border-color: #d1c7df; padding: 3mm 1.5mm; font-size: 21pt; }
-.bar {
-  display: block;
-  padding-block: 0.8mm;
-  background: linear-gradient(to right, #e1d4f0 var(--share, 100%), #fff var(--share, 100%));
-  font-weight: 650;
-}
-.successes td:last-child .bar { background: #c5eadf; color: #075841; }
-.so100-results { display: grid; grid-template-columns: 1fr 2.35fr; gap: 4mm; align-items: center; margin-top: 4mm; }
-.so100 .stat { display: block; }
-.so100 .stat strong { font-size: 60pt; }
-.so100 .stat p { font-size: 22pt; margin-top: 1mm; }
-.so100-bits { font-size: 21pt; margin-top: 4mm; }
-.so100-bits b { color: var(--accent); }
+.successes { margin-top: 3mm; table-layout: fixed; text-align: center; }
+.successes th:first-child { width: 39%; }
+.successes th, .successes td { border-color: #d1c7df; padding: 1.3mm 2mm; font-size: 22pt; }
+.libero-follow-up { margin-top: 4mm; padding: 3mm 4mm; background: #e4daee; }
+.libero-follow-up h3 { font-size: 27pt; }
+.libero-follow-up h3 span { font-size: 22pt; font-weight: 500; }
+.libero-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3mm; margin-top: 2mm; }
+.libero-counts dt { font-size: 22pt; }
+.libero-counts dd { color: var(--accent); font-weight: 750; font-size: 33pt; line-height: 1; }
+
+.so100-heading { display: flex; justify-content: space-between; align-items: end; gap: 4mm; }
 .so100-figure { background: white; padding: 1.5mm; }
-.so100 > .note { margin-top: 2.5mm; font-size: 20pt; }
+.so100-results { font-size: 22pt; white-space: nowrap; }
+.so100-results strong { color: var(--accent); font-size: 34pt; line-height: 1.1; }
+.so100 > .note { margin-top: 2mm; }
 
 .closing {
   display: grid;

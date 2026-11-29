@@ -51,10 +51,10 @@ def plot_learning_curves():
     plots = (
         ("gates", [int(row[0]) for row in gates],
          [[float(cell.split(" / ")[1].split()[0]) for cell in row[1:4]] for row in gates],
-         "Control frequency (Hz)", "Mean tracking error (mm)", (6.3, 2.9)),
+         "Control frequency (Hz)", "Mean tracking error (mm)", (6.3, 2.65)),
         ("spline", [int(row[0]) for row in splines],
          [[float(cell.strip("*")) for cell in row[2:5]] for row in splines],
-         "Samples per curve (log scale)", "Median prediction MSE (log scale)", (5.1, 2.9)),
+         "Samples per curve (log scale)", "Median prediction MSE (log scale)", (5.1, 2.65)),
     )
     styles = (
         ("Per-step bins", METHODS[1][1], "s", "-"),
@@ -65,7 +65,7 @@ def plot_learning_curves():
                          "svg.hashsalt": "poster-learning"}):
         for name, rates, values, xlabel, ylabel, size in plots:
             figure, axis = plt.subplots(figsize=size)
-            figure.subplots_adjust(left=0.15, right=0.958, bottom=0.205, top=0.77)
+            figure.subplots_adjust(left=0.15, right=0.958, bottom=0.19, top=0.803)
             for column, (label, color, marker, line) in enumerate(styles):
                 axis.plot(rates, [row[column] for row in values], label=label, color=color,
                           marker=marker, linestyle=line, linewidth=1.65, markersize=5.3,
@@ -79,7 +79,7 @@ def plot_learning_curves():
                 axis.set(ylim=(0, 10.6), yticks=[0, 2.5, 5, 7.5, 10])
             axis.set_xticks(rates, [str(rate) for rate in rates])
             axis.set_xlabel(xlabel, weight="bold")
-            figure.text(0.04, 0.949, ylabel, weight="bold", va="top")
+            figure.text(0.04, 0.965, ylabel, weight="bold", va="top")
             axis.legend(loc="lower left", bbox_to_anchor=(-0.065, 0.997), ncol=3,
                         frameon=False, fontsize=9, borderaxespad=0, columnspacing=1.35)
             axis.set_axisbelow(True)
@@ -105,7 +105,7 @@ def plot_aloha(result):
     }
     with plt.rc_context(style):
         figure, (detail, full) = plt.subplots(
-            1, 2, figsize=(7.3, 3.35), sharey=True,
+            1, 2, figsize=(7.3, 3.20), sharey=True,
             gridspec_kw={"width_ratios": [2.12, 1]},
         )
         figure.subplots_adjust(left=0.154, right=0.983, top=0.91, bottom=0.17, wspace=0.09)
@@ -170,13 +170,13 @@ def plot_aloha(result):
 
 def plot_trajectory(source):
     """Keep the saved traces and redraw their axes at a readable inset size."""
-    with Image.open(source) as original:
+    with Image.open(source) as original, plt.rc_context({"svg.hashsalt": "aloha-gripper"}):
         if original.size != (1600, 1440):
             raise ValueError("Review the trajectory crop and tick positions for the new plot dimensions.")
         # Pixel positions are measured from the right-gripper panel of the saved plot.
         crop = (170, 1056, 1575, 1345)
-        figure, axis = plt.subplots(figsize=(4.5, 1.9))
-        figure.subplots_adjust(left=0.20, right=0.987, top=0.975, bottom=0.26)
+        figure, axis = plt.subplots(figsize=(4.5, 1.75))
+        figure.subplots_adjust(left=0.20, right=0.987, top=0.975, bottom=0.28)
         axis.imshow(
             original.crop(crop), extent=(crop[0], crop[2], crop[3], crop[1]),
             aspect="auto", interpolation="none",
@@ -185,8 +185,7 @@ def plot_trajectory(source):
         axis.set_yticks([1315, 1208, 1100], ["−0.90", "−0.80", "−0.70"])
         axis.set(xlabel="Frame in chunk", ylabel="Normalized action")
         axis.tick_params(labelsize=9)
-        figure.savefig(ASSETS / "aloha-right-gripper.svg", metadata={"Date": None})
-        plt.close(figure)
+        save_svg(figure, "aloha-right-gripper.svg")
 
 
 def copy_libero_frames():
