@@ -1,30 +1,11 @@
 # Next steps
 
-A working note for the next experiment. Update it as plans change; completed results belong in the [experiment log](experiment-log/README.md).
+The remaining work for the poster and report. Completed results are in the [experiment log](experiment-log/README.md).
 
 ## Poster and report
 
-- Prepare the poster for 3 December 2026: agree on the required format, create a template (HTML is an option), and select a small set of figures and claims supported by the experiment log. Leave time to rehearse.
-- Prepare the report due 18 December 2026 alongside the experiments: capture the question, protocol, results, limitations, and reproducibility details as they develop. Decide on the report format, location, and versioning; confirm the length and submission requirements.
-- Prepare a figure for the poster and report from the held-out ALOHA insertion results. Plot mean tokens per chunk against normalized reconstruction MSE for the three codecs, with the five episode results visible. Use cube-transfer validation as context and note the unequal vocabularies and token budgets and the offline reconstruction scope in the caption. See the [held-out results](experiment-log/aloha.md#25-nov-2026--held-out-insertion-evaluation).
-
-## Codecs comparison in LIBERO
-
-Choose new initial states and seeds for the existing Spatial and Goal tasks before running. Compare paired rollouts with:
-
-1. Original policy actions.
-2. FAST+ at the released scale 10.
-3. FAST+ at the exploratory scale 80.
-4. Full-rate 256-bin encoding.
-
-Use the same task, initial state, and seed for each condition. Record success, executed-action error, token counts, clipping, and videos. Check whether the offline reconstruction errors remain comparable; the bin codec clips to `[-1, 1]`, while the current FAST+ path does not. Review pairs with different outcomes and report the small sample and unequal vocabularies.
-
-Scale 80 was selected on previously inspected Object actions. The current scale-80 and bin comparison is offline; neither has been tested in paired policy rollouts. These experiments compress a pretrained policy's actions during execution, not policies trained with different tokenizers. See the [LIBERO log](experiment-log/libero.md) and [setup guide](../experiments/docs/libero/libero-policy.md).
-
-## ALOHA insertion comparison
-
-The held-out insertion evaluation is complete. The spline prediction pilot remains in a Git stash.
-
-## SmolVLA and FAST+ on SO100
-
-SmolVLA v1 is ready for the poster. Use the paired episode figure at a similar bit budget and keep the out-of-range figure for questions. Follow up after the poster with grouped encoding for out-of-range actions and a second fine-tuning seed.
+- Finalize the A1 poster for 3 December 2026 using the draft on `docs/poster`. Check the figures and claims against the experiment log, then rehearse.
+- Prepare the report due 18 December 2026. Capture the research questions, protocols, results, limitations, and reproducibility details. Decide on the report format, location, and versioning, and confirm the length and submission requirements.
+- Use the held-out ALOHA insertion figure to show mean tokens per chunk against normalized reconstruction MSE for the three codecs and five episodes. Use cube-transfer validation as context and note the unequal vocabularies and token budgets and the offline reconstruction scope in the caption. [Held-out results](experiment-log/aloha.md#25-nov-2026--held-out-insertion-evaluation)
+- For the LIBERO report section, pair the task success counts with the common-input MSE and token counts. Use the Spatial terminal frames to show the outcome that differed from the bounded-original run. Describe the scope as one fixed checkpoint on eight matched settings. [LIBERO results](experiment-log/libero.md#29-nov-2026--fast-scale-80-and-full-rate-bins-with-shared-clipping)
+- Use the paired SO100 figure at a similar bit budget on the poster. Keep the out-of-range figure for questions. [SO100 results](experiment-log/smolvla.md#clipping-bounds-fitted-on-training-actions)
