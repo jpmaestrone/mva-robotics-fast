@@ -1,5 +1,21 @@
 # LIBERO experiment log
 
+## 29 Nov 2026 — FAST+ scale 80 and full-rate bins with shared clipping
+
+**Setup.** On Spatial task 0 (bowl onto plate) and Goal task 0 (open middle drawer), cross initial states 3 and 4 with seeds 3 and 4. Each setting uses bounded original actions, FAST+ scale 80 with the released vocabulary, and full-rate 256-bin reconstruction. The fixed PulseVLA-LIBERO checkpoint predicts 50 actions. The adapter uses the first ten before replanning. All three arms clip denormalized predictions and reconstructed commands to `[-1, 1]`. Across the 24 evaluation episodes, the post-settling state and first raw predicted chunk matched within every setting.
+
+| Task | Bounded original | FAST+ scale 80 | Full-rate 256 bins |
+| --- | ---: | ---: | ---: |
+| Spatial | 3/4 | 4/4 | 4/4 |
+| Goal | 4/4 | 4/4 | 4/4 |
+| Total | 7/8 | 8/8 | 8/8 |
+
+There were zero FAST+-only and zero bins-only successes in the evaluation. On Spatial state 3, seed 3, the bounded-original run reached its 280-action cap. FAST+ and bins completed the task after 172 and 77 actions. The order reversed on Spatial state 4, seed 3, where FAST+ took 81 actions and bins took 213. The success counts describe eight settings across two tasks and one policy, which leaves broader differences in reliability unresolved.
+
+**Same-input reconstruction.** On 97 complete chunks from the bounded-original trajectories, FAST+ averaged **35.81 tokens per chunk** at MSE **1.215 × 10⁻⁵**. Bins used **70 tokens per chunk** at MSE **4.882 × 10⁻⁶**. Before coding, 486 of 6,790 raw values were clipped. With shared clipping, scale 80 used 49% fewer tokens and incurred 2.49 times the bin MSE. The vocabularies have 2,048 and 256 entries, respectively. Both codecs preserved gripper command sign on all these chunks and on their own evaluation trajectories. Per-episode codec MSE uses each episode’s own predictions, which can diverge after the first chunk.
+
+**Pilot and artifacts.** Six pilot episodes on state 5, seed 5 passed the protocol checks and were excluded from the evaluation counts. On the pilot Goal task, bins succeeded at step 264 and the other arms reached the 300-action cap. On the local CPU, the pilot took 2 min 31 s and the evaluation and offline comparison took 7 min 11 s. The ignored `outputs/libero-codec-rollouts/` directory contains the manifest, separate summaries, commands and predictions, and terminal-frame comparisons for the discordant pilot and evaluation settings. [Reproduction guide](../../experiments/docs/libero/libero-policy.md#shared-clipping-comparison)
+
 ## 21 Nov 2026 — Spatial and Goal paired rollouts
 
 **Setup:** Compare baseline and FAST+ scale 10 on LIBERO-Spatial task 0 (bowl onto plate) and LIBERO-Goal task 0 (open middle drawer). Each task uses fixed initial states 0–2 and seeds 1–2, for six pairs; limits are 280 actions for Spatial and 300 for Goal. Both modes start with the same initial state and seed; the policy is not FAST-trained.

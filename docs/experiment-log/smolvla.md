@@ -117,3 +117,5 @@ We kept the training min–max bounds and the same 30 predictions per policy. Th
 | Fine-tuned | Binning with the same side stream | 767.2 | 0.001635 | 0.003870 |
 
 The fine-tuned side stream reduced FAST+ overall MSE by 77% and gripper MSE by 23%, while adding 479.2 bits per chunk on average. With the same side stream, FAST+ gave lower overall and gripper MSE in all ten episode averages than binning. Grouping consecutive values from each joint into runs with two-byte headers would reduce the fine-tuned side stream to an estimated 369.1 bits, for 664.3 bits total. That estimate still charges 16 bits per stored value. We measured reconstruction with the per-value format and estimated the grouped format's size.
+
+After the poster, test grouped encoding for out-of-range actions and repeat fine-tuning with a second seed.
