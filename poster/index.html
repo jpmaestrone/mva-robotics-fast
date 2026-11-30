@@ -9,205 +9,135 @@
 </head>
 <body>
 <main class="poster">
-  <header class="hero">
-    <div class="masthead">
-      <p>MVA Robotics <span>Research poster</span></p>
-      <p>3 December 2026 <span>Inria Paris</span></p>
+  <header class="masthead">
+    <div class="eyebrow"><span>MVA Robotics</span><span>3 December 2026 · Inria Paris</span></div>
+    <div class="masthead-content">
+      <div>
+        <h1>When does FAST help with robot actions?</h1>
+        <p class="authors">Juan Pedro Maestrone · Pedro Pertusso</p>
+        <p class="summary">Frequency-space tokens helped the models track and predict smooth motions at high sampling rates.</p>
+      </div>
+      <div class="masthead-links">
+        <a href="https://www.pi.website/research/fast">
+          <img src="assets/fast-project-qr.svg" alt="">
+          <span>FAST project</span>
+        </a>
+        <a href="https://www.youtube.com/watch?v=63qtYi1nwcs">
+          <img src="assets/bonus-video-qr.svg" alt="">
+          <span>Bonus video</span>
+        </a>
+      </div>
     </div>
-    <h1>When does <em>FAST</em> help with robot actions?</h1>
-    <p class="authors">Juan Pedro Maestrone <span>·</span> Pedro Pertusso</p>
-    <p class="context">An <strong>action chunk</strong> is a short sequence of future commands. At high rates, nearby commands often look alike.</p>
   </header>
 
-  <section class="method" aria-labelledby="method-title">
-    <h2 id="method-title">Two ways to encode the same chunk</h2>
-    <div class="pipeline">
-      <div class="input">
-        <svg viewBox="0 0 180 90" aria-hidden="true">
-          <path class="graph-axis" d="M8 8v72h163M8 44h163"/>
-          <path d="M9 63c15 0 23-5 32-17s20-28 39-27 27 32 49 32 30-24 41-29"/>
-          <path class="secondary-wave" d="M9 24c18 0 32 10 47 34s28 23 44 11 27-9 36-1 21 0 34-8"/>
-        </svg>
-        <h3>Normalized actions</h3>
-        <p>50 frames × 14 channels<br>in ALOHA</p>
-      </div>
-      <div class="routes">
-        <div class="route fast-route">
-          <p class="route-name">FAST <span>Frequency domain</span></p>
-          <ol class="steps">
-            <li>
-              <svg viewBox="0 0 132 38" aria-hidden="true">
-                <path class="graph-axis" d="M4 29h124"/>
-                <path d="M13 29V4m16 25V11m16 18V18m16 11v7m16-7v-4m16 4v3m16-3v-2m16 2v1"/>
-              </svg>
-              <h3>Temporal DCT</h3><p>Discrete cosine transform</p>
-            </li>
-            <li>
-              <div class="signal" aria-hidden="true"><span>7</span><span>3</span><span>−1</span><span>0</span><span>0</span></div>
-              <h3>Quantize</h3><p>Scale and round coefficients</p>
-            </li>
-            <li>
-              <div class="signal merged" aria-hidden="true"><span>7, 3</span><span>−1</span><span>0, 0</span></div>
-              <h3>Byte-pair encoding</h3><p>Merge recurring coefficient sequences</p>
-            </li>
-          </ol>
-        </div>
-        <div class="route bin-route">
-          <p class="route-name">256-bin baseline <span>Time domain</span></p>
-          <ol class="steps">
-            <li>
-              <svg viewBox="0 0 132 38" aria-hidden="true">
-                <path class="graph-axis" d="M4 33h124"/>
-                <path class="guide" d="M7 28c20 0 32-20 57-20s31 20 58 10"/>
-                <circle cx="7" cy="28" r="3"/><circle cx="65" cy="8" r="3"/><circle cx="122" cy="18" r="3"/>
-              </svg>
-              <h3>Sample frames</h3><p>Keep 0, 25, 49 or all 50</p>
-            </li>
-            <li>
-              <div class="signal" aria-hidden="true"><span>33</span><span>213</span><span>138</span></div>
-              <h3>Uniform bins</h3><p>One of 256 IDs per value</p>
-            </li>
-            <li>
-              <svg viewBox="0 0 132 38" aria-hidden="true">
-                <path class="graph-axis" d="M4 33h124"/>
-                <path d="m7 28 58-20 57 10"/>
-                <circle cx="7" cy="28" r="3"/><circle cx="65" cy="8" r="3"/><circle cx="122" cy="18" r="3"/>
-              </svg>
-              <h3>Decode</h3><p>Interpolate skipped frames</p>
-            </li>
-          </ol>
-        </div>
-      </div>
-    </div>
-    <p class="note method-note">We fit FAST on the learning tasks and use the released FAST+ for robot actions. Method adapted from Pertsch et al. (2025), Fig. 4.</p>
-  </section>
+  <div class="method">
+    <p><b>Action chunk</b><span>A short sequence of future commands.</span></p>
+    <p><b>Bins</b><span>Quantize each sampled action value. Interpolate skipped frames.</span></p>
+    <p><b>FAST</b><span>Apply a temporal cosine transform, round the coefficients, then merge common sequences.</span></p>
+  </div>
 
   <div class="learning">
-    <section class="panel gates" aria-labelledby="gates-title">
-      <p class="kicker">Closed-loop control-frequency sweep</p>
-      <h2 id="gates-title">FAST tracks through tight gates</h2>
-      <p class="detail">2D tracing · 3 training seeds · 100 test states per run</p>
-      <figure class="learning-plot">
-        <img src="assets/gates-learning.svg" alt="Across frequencies from 10 to 100 Hz, mean tracking error rises for per-step bins. DCT-only and constrained FAST stay below 2.5 mm at every rate.">
-      </figure>
-      <div class="gate-stats" aria-label="Gate success at 100 hertz">
-        <b>100 Hz success</b>
-        <span><strong>3%</strong> Bins</span>
-        <span><strong>87%</strong> DCT-only</span>
-        <span><strong>98%</strong> FAST</span>
-      </div>
-      <p class="note">At 100 Hz, constrained FAST used 15.3 tokens per chunk against 200 for either baseline. All codecs trained for 15,000 updates.</p>
-    </section>
-    <section class="panel spline" aria-labelledby="spline-title">
-      <p class="kicker">Prediction · paper Figure 3</p>
-      <h2 id="spline-title">Spline prediction</h2>
-      <p class="detail">Four points → cubic curve · 0.9M Transformer · 10,000 updates</p>
-      <figure class="learning-plot">
-        <img src="assets/spline-learning.svg" alt="Median prediction error for bins rises as the number of samples per curve increases. DCT-only and FAST improve and overtake bins between 200 and 400 samples.">
-      </figure>
-      <p class="spline-takeaway"><strong>13.4 vs. 800</strong> tokens per curve at 800 samples</p>
-      <p class="note">DCT-based codecs overtake bins at high rates. One seed at 400 and 800 samples. FAST had 3.9% decode failures at 800.</p>
-    </section>
-  </div>
-
-  <section class="panel aloha" aria-labelledby="aloha-title">
-    <div class="result-heading">
-      <div>
-        <p class="kicker">Offline reconstruction</p>
-        <h2 id="aloha-title">ALOHA insertion</h2>
-        <p class="detail">5 held-out episodes · 50 one-second chunks · 50 Hz</p>
-      </div>
-      <div class="stat">
-        <strong>92%</strong>
-        <p>lower normalized MSE<br>vs. stride-25 bins</p>
-      </div>
-    </div>
-
-    <div class="aloha-grid">
-      <figure class="rate-plot">
-        <img src="assets/aloha-rate-distortion.svg" alt="Rate–distortion plot with five labeled episode means per codec and larger outlines for the pooled means. FAST+ and stride-25 binning are at 35–42 tokens per chunk, and full-rate binning is at 700 on the other side of a broken x-axis. Error is on a log scale.">
-        <figcaption>Filled marks show episodes 45–49. Outlines show pooled means. Token axis breaks at 44–660.</figcaption>
-      </figure>
-
-      <div class="aloha-detail">
-        <table aria-label="Pooled ALOHA reconstruction results">
-          <thead><tr><th scope="col">Codec</th><th scope="col">Tokens<br>per chunk</th><th scope="col">Normalized<br>MSE</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><span class="symbol fast-symbol"></span>FAST+</th><td>37.2</td><td>0.000393</td></tr>
-            <tr><th scope="row"><span class="symbol bin-symbol"></span>Stride-25</th><td>42</td><td>0.004942</td></tr>
-            <tr><th scope="row"><span class="symbol full-symbol"></span>Full-rate</th><td>700</td><td>0.000316</td></tr>
-          </tbody>
-        </table>
-        <figure class="trajectory">
-          <h3>Right gripper trajectory</h3>
-          <p class="note">Episode 45 · start frame 0</p>
-          <img src="assets/aloha-right-gripper.svg" alt="Normalized right gripper action over frames 0 through 49, showing the original and reconstructions by FAST+, stride-25 and full-rate binning.">
-          <ul class="line-key" aria-label="Trajectory legend">
-            <li class="original-line">Original</li><li class="fast-line">FAST+</li>
-            <li class="stride-line">Stride-25</li><li class="full-line">Full-rate</li>
-          </ul>
-        </figure>
-      </div>
-    </div>
-    <p class="note result-note">Unequal token budgets and vocabularies (2,048 vs. 256). MSE uses pre-clipping actions. FAST+ pretraining overlap is unknown.</p>
-  </section>
-
-  <div class="supporting">
-    <section class="panel libero" aria-labelledby="libero-title">
-      <p class="kicker">Closed-loop simulation</p>
-      <h2 id="libero-title">LIBERO</h2>
-      <p class="detail">Fixed PulseVLA checkpoint · codecs applied after prediction</p>
-      <figure class="paired-views">
-        <div class="rollout-frames">
-          <div>
-            <img src="assets/libero-baseline-last.png" alt="The gripper is above the empty plate at the end of the uncompressed rollout.">
-            <p>Original <b>Failed</b></p>
-          </div>
-          <div>
-            <img src="assets/libero-fast-last.png" alt="The black bowl is on the plate at the end of the FAST+ scale-10 rollout.">
-            <p>FAST+ scale 10 <b>Succeeded</b></p>
-          </div>
+    <section class="study gates" aria-labelledby="gate-title">
+      <h2 id="gate-title">Closed-loop gates at 10–100 Hz</h2>
+      <p class="meta">Training seeds 1–3 · 100 fixed evaluation states per run</p>
+      <figure class="gate-scene">
+        <div class="gate-views">
+          <img class="gate-map" src="assets/gates-scene.svg" alt="Scripted expert trajectory through the two gates, with the start and finish marked.">
+          <a class="video-link" href="https://drive.google.com/drive/folders/1yl5Rir3cpcvFZR75wtDBjbCsWiHP6tHe?usp=sharing">
+            <img src="assets/gates-rollouts-qr.svg" alt="Watch three 100 Hz gates rollout videos">
+          </a>
         </div>
-        <figcaption>Spatial bowl placement · terminal frames from a matched scale-10 pair</figcaption>
+        <figcaption>Scripted expert after 6 s · 14 mm gate openings.</figcaption>
       </figure>
-      <table class="successes" aria-label="Successes in the 24 earlier pairs">
-        <thead><tr><th scope="col">Earlier 24 pairs</th><th scope="col">Spatial</th><th scope="col">Goal</th><th scope="col">Object</th></tr></thead>
+      <table class="data gates-table">
+        <caption>100 Hz results</caption>
+        <thead><tr><th scope="col">Codec</th><th scope="col">Mean error</th><th scope="col">Success</th><th scope="col">Tokens / plan</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Original → FAST+ scale 10</th><td>5/6 → 6/6</td><td>6/6 → 6/6</td><td>11/12 → 12/12</td></tr>
+          <tr><th scope="row">Per-step bins</th><td>9.82 mm</td><td>3%</td><td>200</td></tr>
+          <tr><th scope="row">DCT-only</th><td>2.37 mm</td><td>87%</td><td>200</td></tr>
+          <tr class="fast"><th scope="row">FAST</th><td>1.99 mm</td><td>98%</td><td>15.3</td></tr>
         </tbody>
       </table>
-      <div class="libero-follow-up">
-        <h3>Shared clipping <span>· 8 fresh matched settings on Spatial and Goal</span></h3>
-        <dl class="libero-counts" aria-label="Successful settings with shared clipping">
-          <div><dt>Bounded original</dt><dd>7/8</dd></div>
-          <div><dt>FAST+ scale 80</dt><dd>8/8</dd></div>
-          <div><dt>Full-rate 256 bins</dt><dd>8/8</dd></div>
-        </dl>
-      </div>
+      <p class="note result-note">At 10 Hz, mean tracking error was under 3 mm for all three codecs. At 100 Hz, DCT-only accounts for most of the tracking gain. FAST uses constrained decoding.</p>
     </section>
 
-    <section class="panel so100" aria-labelledby="so100-title">
-      <div class="so100-heading">
-        <div>
-          <p class="kicker">Offline reconstruction</p>
-          <h2 id="so100-title">SmolVLA on SO100</h2>
-          <p class="detail">500 fine-tuning steps · 10 held-out episodes</p>
+    <section class="study spline" aria-labelledby="spline-title">
+      <h2 id="spline-title">Predicting a spline from four values</h2>
+      <p class="meta">Recorded example · matched training-token positions · batch 64 · seed 0</p>
+      <figure class="spline-example">
+        <div class="spline-crop">
+          <img src="assets/spline-recorded-predictions.svg" alt="Three trained models predict the same held-out spline sampled at 25 and 800 points.">
         </div>
-        <div class="so100-results">
-          <p><strong>25%</strong> lower MSE with FAST+</p>
-          <p><strong>283 vs. 288</strong> estimated bits/chunk</p>
-        </div>
-      </div>
-      <figure class="so100-figure">
-        <img src="assets/so100-paired.svg" alt="Ten paired held-out SO100 episode means. FAST+ has lower normalized reconstruction MSE in every episode at 283 estimated bits per chunk against 288 for subsampled bins.">
       </figure>
-      <p class="note">FAST+ vs. subsampled bins. Coding bounds explored on the same predictions.</p>
+      <figure class="spline-mse">
+        <img src="assets/spline-mse.svg" alt="Median prediction error by sampling rate, shown in units of ten to the minus four on a log scale.">
+      </figure>
+      <p class="note result-note">After 10,000 updates per codec, both DCT variants have lower median error at 400 and 800 samples (one seed each). FAST had 3.9% decode failures at 800.</p>
     </section>
   </div>
 
-  <footer class="closing">
-    <p class="note">The paper evaluates trained vision–language–action models. Our learning tests use synthetic tasks, and the robot comparisons use FAST+ on existing actions.</p>
-    <p class="note">Pertsch et al. (2025), <cite>FAST: Efficient Action Tokenization for Vision-Language-Action Models</cite>. <a href="https://arxiv.org/abs/2501.09747">arXiv:2501.09747</a></p>
+  <section class="study aloha" aria-labelledby="aloha-title">
+    <h2 id="aloha-title">ALOHA action compression</h2>
+    <p class="meta">Mean tokens per 1-second action chunk · extended FAST Table I</p>
+    <div class="aloha-layout">
+      <table class="data aloha-table" aria-label="Published and held-out action-token counts">
+        <colgroup><col class="dataset"><col class="shape"><col class="count"><col class="count"><col class="ratio"></colgroup>
+        <thead>
+          <tr><th scope="col">Dataset</th><th scope="col">Action shape</th><th scope="col">Full-rate bins</th><th scope="col">FAST / FAST+</th><th scope="col">Reduction</th></tr>
+        </thead>
+        <tbody>
+          <tr class="source"><th scope="rowgroup" colspan="5">Pertsch et al. · dataset-fitted FAST</th></tr>
+          <tr><th scope="row">BridgeV2</th><td>7D · 5 Hz</td><td>35</td><td>20</td><td>1.75×</td></tr>
+          <tr><th scope="row">DROID</th><td>7D · 15 Hz</td><td>105</td><td>29</td><td>3.6×</td></tr>
+          <tr><th scope="row">Table bussing</th><td>7D · 20 Hz</td><td>140</td><td>28</td><td>5.0×</td></tr>
+          <tr><th scope="row">Shirt folding</th><td>14D · 50 Hz</td><td>700</td><td>53</td><td>13.2×</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="source"><th scope="rowgroup" colspan="5">Our held-out simulations · released FAST+</th></tr>
+          <tr class="fast"><th scope="row">ALOHA cube transfer</th><td>14D · 50 Hz</td><td>700</td><td>46.8</td><td>15.0×</td></tr>
+          <tr class="fast"><th scope="row">ALOHA insertion</th><td>14D · 50 Hz</td><td>700</td><td>37.2</td><td>18.8×</td></tr>
+        </tbody>
+      </table>
+      <aside class="aloha-note">
+        <p class="result-number">92%</p>
+        <p>lower normalized reconstruction MSE on insertion with FAST+ than with stride-25 bins, at 37.2 vs. 42 tokens.</p>
+        <p class="note">Full-rate bins give the lowest error at 700 tokens.</p>
+      </aside>
+    </div>
+    <p class="note aloha-split">Test episodes 45–49 per task · 40 cube-transfer chunks · 50 insertion chunks</p>
+  </section>
+
+  <div class="follow-up">
+    <section class="study libero" aria-labelledby="libero-title">
+      <h2 id="libero-title">LIBERO rollout outcomes</h2>
+      <p class="meta">Fixed PulseVLA checkpoint · shared clipping · codecs after prediction</p>
+      <figure>
+        <div class="libero-crop">
+          <img src="assets/libero-terminal-frames.png" alt="Matched terminal frames. The original reaches the action cap, while both codecs complete the same Spatial task.">
+        </div>
+      </figure>
+      <dl class="stats">
+        <div><dt>Bounded original</dt><dd>7/8</dd></div>
+        <div><dt>FAST+ scale 80</dt><dd>8/8</dd></div>
+        <div><dt>Full-rate 256 bins</dt><dd>8/8</dd></div>
+      </dl>
+      <p class="note">Frames show Spatial, state 3, seed 3. Counts span Spatial and Goal.</p>
+    </section>
+
+    <section class="study smolvla" aria-labelledby="smolvla-title">
+      <h2 id="smolvla-title">SmolVLA reconstruction on SO100</h2>
+      <p class="meta">Offline reconstruction of fine-tuned policy predictions</p>
+      <p class="so-result"><strong>25%</strong> lower normalized MSE with FAST+</p>
+      <figure>
+        <img src="assets/so100-paired-episodes.svg" alt="FAST+ has lower normalized reconstruction MSE on each of ten held-out episodes, at 283 estimated bits per chunk versus 288 for stride-6 bins.">
+      </figure>
+      <p class="note result-note">30 one-second chunks across 10 held-out episodes. Both codecs use training min–max bounds.</p>
+    </section>
+  </div>
+
+  <footer class="references">
+    <p>We fit FAST on the learning tasks and use the released FAST+ for the robot-action comparisons.</p>
+    <p>Pertsch et al. (2025) · <a href="https://arxiv.org/abs/2501.09747v1">arXiv:2501.09747v1</a></p>
   </footer>
 </main>
 </body>
