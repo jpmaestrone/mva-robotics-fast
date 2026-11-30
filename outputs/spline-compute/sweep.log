@@ -1,0 +1,621 @@
+T=25: reference budget 6.97e+06 positions
+T=200: reference budget 8.418e+06 positions
+T=800: reference budget 1.177e+07 positions
+[fast-T25-seed0-budget0.1] token budget 6.97e+05 -> 1000 steps
+[fast-T25-seed0-budget0.1] step     0 loss 6.9569 (2s)
+[fast-T25-seed0-budget0.1] step   200 loss 3.6608 (10s)
+[fast-T25-seed0-budget0.1] step   400 loss 2.8773 (18s)
+[fast-T25-seed0-budget0.1] step   600 loss 2.2437 (25s)
+[fast-T25-seed0-budget0.1] step   800 loss 2.0839 (32s)
+[fast-T25-seed0-budget0.1] step   999 loss 2.2208 (41s)
+[fast-T25-seed0-budget0.1] test mse 9.339e-02 (codec 5.5e-04) invalid 32.3% copy 0.01 train 41s eval 5s
+[fast-T25-seed1-budget0.1] token budget 6.97e+05 -> 1000 steps
+[fast-T25-seed1-budget0.1] step     0 loss 6.9735 (0s)
+[fast-T25-seed1-budget0.1] step   200 loss 3.3382 (9s)
+[fast-T25-seed1-budget0.1] step   400 loss 2.9180 (17s)
+[fast-T25-seed1-budget0.1] step   600 loss 2.5005 (26s)
+[fast-T25-seed1-budget0.1] step   800 loss 2.3424 (33s)
+[fast-T25-seed1-budget0.1] step   999 loss 2.1029 (40s)
+[fast-T25-seed1-budget0.1] test mse 8.931e-02 (codec 5.5e-04) invalid 30.8% copy 0.01 train 40s eval 1s
+[fast-T25-seed2-budget0.1] token budget 6.97e+05 -> 1000 steps
+[fast-T25-seed2-budget0.1] step     0 loss 6.9587 (0s)
+[fast-T25-seed2-budget0.1] step   200 loss 3.5819 (8s)
+[fast-T25-seed2-budget0.1] step   400 loss 2.7990 (13s)
+[fast-T25-seed2-budget0.1] step   600 loss 2.3043 (17s)
+[fast-T25-seed2-budget0.1] step   800 loss 2.1218 (21s)
+[fast-T25-seed2-budget0.1] step   999 loss 2.0937 (26s)
+[fast-T25-seed2-budget0.1] test mse 9.554e-02 (codec 5.5e-04) invalid 32.7% copy 0.01 train 26s eval 0s
+[fast-T200-seed0-budget0.1] token budget 8.42e+05 -> 1000 steps
+[fast-T200-seed0-budget0.1] step     0 loss 6.9654 (0s)
+[fast-T200-seed0-budget0.1] step   200 loss 4.6431 (5s)
+[fast-T200-seed0-budget0.1] step   400 loss 3.5793 (10s)
+[fast-T200-seed0-budget0.1] step   600 loss 2.9572 (14s)
+[fast-T200-seed0-budget0.1] step   800 loss 2.7650 (19s)
+[fast-T200-seed0-budget0.1] step   999 loss 2.5480 (23s)
+[fast-T200-seed0-budget0.1] test mse 1.174e+04 (codec 1.3e-04) invalid 51.6% copy 0.04 train 23s eval 2s
+[fast-T200-seed1-budget0.1] token budget 8.42e+05 -> 1000 steps
+[fast-T200-seed1-budget0.1] step     0 loss 6.9613 (0s)
+[fast-T200-seed1-budget0.1] step   200 loss 4.5946 (5s)
+[fast-T200-seed1-budget0.1] step   400 loss 3.7214 (9s)
+[fast-T200-seed1-budget0.1] step   600 loss 2.9696 (15s)
+[fast-T200-seed1-budget0.1] step   800 loss 2.7837 (19s)
+[fast-T200-seed1-budget0.1] step   999 loss 2.8460 (23s)
+[fast-T200-seed1-budget0.1] test mse 2.237e-01 (codec 1.3e-04) invalid 65.9% copy 0.69 train 23s eval 1s
+[fast-T200-seed2-budget0.1] token budget 8.42e+05 -> 1000 steps
+[fast-T200-seed2-budget0.1] step     0 loss 6.9242 (0s)
+[fast-T200-seed2-budget0.1] step   200 loss 4.6562 (5s)
+[fast-T200-seed2-budget0.1] step   400 loss 3.7306 (9s)
+[fast-T200-seed2-budget0.1] step   600 loss 3.0036 (14s)
+[fast-T200-seed2-budget0.1] step   800 loss 2.6736 (18s)
+[fast-T200-seed2-budget0.1] step   999 loss 2.6603 (23s)
+[fast-T200-seed2-budget0.1] test mse 1.131e+04 (codec 1.3e-04) invalid 52.6% copy 0.03 train 23s eval 1s
+[fast-T800-seed0-budget0.1] token budget 1.18e+06 -> 1000 steps
+[fast-T800-seed0-budget0.1] step     0 loss 6.9727 (0s)
+[fast-T800-seed0-budget0.1] step   200 loss 3.9691 (5s)
+[fast-T800-seed0-budget0.1] step   400 loss 2.8090 (10s)
+[fast-T800-seed0-budget0.1] step   600 loss 2.2640 (15s)
+[fast-T800-seed0-budget0.1] step   800 loss 2.1014 (20s)
+[fast-T800-seed0-budget0.1] step   999 loss 2.0663 (25s)
+[fast-T800-seed0-budget0.1] test mse 2.336e-01 (codec 4.7e-05) invalid 72.4% copy 0.02 train 25s eval 1s
+[fast-T800-seed1-budget0.1] token budget 1.18e+06 -> 1000 steps
+[fast-T800-seed1-budget0.1] step     0 loss 6.9845 (0s)
+[fast-T800-seed1-budget0.1] step   200 loss 3.8565 (6s)
+[fast-T800-seed1-budget0.1] step   400 loss 2.7162 (11s)
+[fast-T800-seed1-budget0.1] step   600 loss 2.2933 (16s)
+[fast-T800-seed1-budget0.1] step   800 loss 2.1154 (22s)
+[fast-T800-seed1-budget0.1] step   999 loss 2.0444 (27s)
+[fast-T800-seed1-budget0.1] test mse 3.200e+02 (codec 4.7e-05) invalid 70.1% copy 0.02 train 27s eval 1s
+[fast-T800-seed2-budget0.1] token budget 1.18e+06 -> 1000 steps
+[fast-T800-seed2-budget0.1] step     0 loss 6.9320 (0s)
+[fast-T800-seed2-budget0.1] step   200 loss 3.8927 (6s)
+[fast-T800-seed2-budget0.1] step   400 loss 2.7437 (11s)
+[fast-T800-seed2-budget0.1] step   600 loss 2.2497 (17s)
+[fast-T800-seed2-budget0.1] step   800 loss 2.1301 (22s)
+[fast-T800-seed2-budget0.1] step   999 loss 2.0164 (28s)
+[fast-T800-seed2-budget0.1] test mse 2.218e-01 (codec 4.7e-05) invalid 67.8% copy 0.02 train 28s eval 1s
+[fast-T25-seed0-budget0.3] token budget 2.09e+06 -> 3000 steps
+[fast-T25-seed0-budget0.3] step     0 loss 6.9569 (0s)
+[fast-T25-seed0-budget0.3] step   200 loss 3.8917 (5s)
+[fast-T25-seed0-budget0.3] step   400 loss 2.9210 (9s)
+[fast-T25-seed0-budget0.3] step   600 loss 2.1445 (13s)
+[fast-T25-seed0-budget0.3] step   800 loss 1.8531 (18s)
+[fast-T25-seed0-budget0.3] step  1000 loss 1.6697 (23s)
+[fast-T25-seed0-budget0.3] step  1200 loss 1.3352 (27s)
+[fast-T25-seed0-budget0.3] step  1400 loss 1.5482 (32s)
+[fast-T25-seed0-budget0.3] step  1600 loss 1.1300 (36s)
+[fast-T25-seed0-budget0.3] step  1800 loss 1.1975 (41s)
+[fast-T25-seed0-budget0.3] step  2000 loss 1.3186 (45s)
+[fast-T25-seed0-budget0.3] step  2200 loss 1.2098 (50s)
+[fast-T25-seed0-budget0.3] step  2400 loss 1.1324 (54s)
+[fast-T25-seed0-budget0.3] step  2600 loss 1.0283 (58s)
+[fast-T25-seed0-budget0.3] step  2800 loss 1.0216 (63s)
+[fast-T25-seed0-budget0.3] step  2999 loss 1.1965 (69s)
+[fast-T25-seed0-budget0.3] test mse 7.375e-03 (codec 5.5e-04) invalid 1.7% copy 0.01 train 69s eval 1s
+[fast-T25-seed1-budget0.3] token budget 2.09e+06 -> 3000 steps
+[fast-T25-seed1-budget0.3] step     0 loss 6.9735 (0s)
+[fast-T25-seed1-budget0.3] step   200 loss 3.6194 (5s)
+[fast-T25-seed1-budget0.3] step   400 loss 2.8945 (10s)
+[fast-T25-seed1-budget0.3] step   600 loss 2.3619 (15s)
+[fast-T25-seed1-budget0.3] step   800 loss 2.1180 (20s)
+[fast-T25-seed1-budget0.3] step  1000 loss 1.4507 (24s)
+[fast-T25-seed1-budget0.3] step  1200 loss 1.4523 (29s)
+[fast-T25-seed1-budget0.3] step  1400 loss 1.5474 (33s)
+[fast-T25-seed1-budget0.3] step  1600 loss 1.2621 (38s)
+[fast-T25-seed1-budget0.3] step  1800 loss 1.2181 (42s)
+[fast-T25-seed1-budget0.3] step  2000 loss 1.0813 (46s)
+[fast-T25-seed1-budget0.3] step  2200 loss 1.1550 (51s)
+[fast-T25-seed1-budget0.3] step  2400 loss 1.1531 (55s)
+[fast-T25-seed1-budget0.3] step  2600 loss 1.0674 (60s)
+[fast-T25-seed1-budget0.3] step  2800 loss 1.0769 (64s)
+[fast-T25-seed1-budget0.3] step  2999 loss 0.9308 (69s)
+[fast-T25-seed1-budget0.3] test mse 7.197e-03 (codec 5.5e-04) invalid 1.8% copy 0.00 train 69s eval 0s
+[fast-T25-seed2-budget0.3] token budget 2.09e+06 -> 3000 steps
+[fast-T25-seed2-budget0.3] step     0 loss 6.9587 (0s)
+[fast-T25-seed2-budget0.3] step   200 loss 3.8223 (5s)
+[fast-T25-seed2-budget0.3] step   400 loss 2.8125 (9s)
+[fast-T25-seed2-budget0.3] step   600 loss 2.1631 (14s)
+[fast-T25-seed2-budget0.3] step   800 loss 1.9015 (18s)
+[fast-T25-seed2-budget0.3] step  1000 loss 1.6182 (22s)
+[fast-T25-seed2-budget0.3] step  1200 loss 1.6713 (27s)
+[fast-T25-seed2-budget0.3] step  1400 loss 1.5672 (31s)
+[fast-T25-seed2-budget0.3] step  1600 loss 1.2511 (36s)
+[fast-T25-seed2-budget0.3] step  1800 loss 1.4280 (40s)
+[fast-T25-seed2-budget0.3] step  2000 loss 1.1865 (44s)
+[fast-T25-seed2-budget0.3] step  2200 loss 1.0513 (49s)
+[fast-T25-seed2-budget0.3] step  2400 loss 1.0184 (53s)
+[fast-T25-seed2-budget0.3] step  2600 loss 1.1306 (58s)
+[fast-T25-seed2-budget0.3] step  2800 loss 0.9268 (63s)
+[fast-T25-seed2-budget0.3] step  2999 loss 1.0517 (67s)
+[fast-T25-seed2-budget0.3] test mse 7.804e-03 (codec 5.5e-04) invalid 1.5% copy 0.01 train 67s eval 0s
+[fast-T200-seed0-budget0.3] token budget 2.53e+06 -> 3000 steps
+[fast-T200-seed0-budget0.3] step     0 loss 6.9654 (0s)
+[fast-T200-seed0-budget0.3] step   200 loss 4.8551 (5s)
+[fast-T200-seed0-budget0.3] step   400 loss 3.5728 (10s)
+[fast-T200-seed0-budget0.3] step   600 loss 2.7254 (14s)
+[fast-T200-seed0-budget0.3] step   800 loss 2.2803 (19s)
+[fast-T200-seed0-budget0.3] step  1000 loss 1.8522 (24s)
+[fast-T200-seed0-budget0.3] step  1200 loss 1.6824 (28s)
+[fast-T200-seed0-budget0.3] step  1400 loss 1.5097 (34s)
+[fast-T200-seed0-budget0.3] step  1600 loss 1.3351 (39s)
+[fast-T200-seed0-budget0.3] step  1800 loss 1.3242 (43s)
+[fast-T200-seed0-budget0.3] step  2000 loss 1.2515 (48s)
+[fast-T200-seed0-budget0.3] step  2200 loss 1.1731 (53s)
+[fast-T200-seed0-budget0.3] step  2400 loss 1.1029 (58s)
+[fast-T200-seed0-budget0.3] step  2600 loss 1.1278 (63s)
+[fast-T200-seed0-budget0.3] step  2800 loss 1.0606 (68s)
+[fast-T200-seed0-budget0.3] step  2999 loss 1.2292 (73s)
+[fast-T200-seed0-budget0.3] test mse 2.149e-02 (codec 1.3e-04) invalid 5.1% copy 0.01 train 73s eval 1s
+[fast-T200-seed1-budget0.3] token budget 2.53e+06 -> 3000 steps
+[fast-T200-seed1-budget0.3] step     0 loss 6.9613 (0s)
+[fast-T200-seed1-budget0.3] step   200 loss 4.7994 (6s)
+[fast-T200-seed1-budget0.3] step   400 loss 3.6884 (12s)
+[fast-T200-seed1-budget0.3] step   600 loss 2.6415 (19s)
+[fast-T200-seed1-budget0.3] step   800 loss 2.2548 (26s)
+[fast-T200-seed1-budget0.3] step  1000 loss 1.9207 (33s)
+[fast-T200-seed1-budget0.3] step  1200 loss 1.7764 (40s)
+[fast-T200-seed1-budget0.3] step  1400 loss 1.5907 (45s)
+[fast-T200-seed1-budget0.3] step  1600 loss 1.4280 (50s)
+[fast-T200-seed1-budget0.3] step  1800 loss 1.4491 (56s)
+[fast-T200-seed1-budget0.3] step  2000 loss 1.3502 (61s)
+[fast-T200-seed1-budget0.3] step  2200 loss 1.3163 (66s)
+[fast-T200-seed1-budget0.3] step  2400 loss 1.2075 (72s)
+[fast-T200-seed1-budget0.3] step  2600 loss 1.1437 (78s)
+[fast-T200-seed1-budget0.3] step  2800 loss 1.1523 (83s)
+[fast-T200-seed1-budget0.3] step  2999 loss 1.1709 (89s)
+[fast-T200-seed1-budget0.3] test mse 3.062e-02 (codec 1.3e-04) invalid 8.2% copy 0.01 train 89s eval 1s
+[fast-T200-seed2-budget0.3] token budget 2.53e+06 -> 3000 steps
+[fast-T200-seed2-budget0.3] step     0 loss 6.9242 (0s)
+[fast-T200-seed2-budget0.3] step   200 loss 4.8555 (6s)
+[fast-T200-seed2-budget0.3] step   400 loss 3.6121 (11s)
+[fast-T200-seed2-budget0.3] step   600 loss 2.7606 (16s)
+[fast-T200-seed2-budget0.3] step   800 loss 2.2130 (22s)
+[fast-T200-seed2-budget0.3] step  1000 loss 1.9622 (27s)
+[fast-T200-seed2-budget0.3] step  1200 loss 1.7445 (33s)
+[fast-T200-seed2-budget0.3] step  1400 loss 1.5506 (39s)
+[fast-T200-seed2-budget0.3] step  1600 loss 1.4660 (44s)
+[fast-T200-seed2-budget0.3] step  1800 loss 1.3654 (49s)
+[fast-T200-seed2-budget0.3] step  2000 loss 1.2631 (53s)
+[fast-T200-seed2-budget0.3] step  2200 loss 1.3021 (58s)
+[fast-T200-seed2-budget0.3] step  2400 loss 1.2032 (62s)
+[fast-T200-seed2-budget0.3] step  2600 loss 1.1912 (67s)
+[fast-T200-seed2-budget0.3] step  2800 loss 1.1208 (71s)
+[fast-T200-seed2-budget0.3] step  2999 loss 1.1716 (76s)
+[fast-T200-seed2-budget0.3] test mse 2.167e-02 (codec 1.3e-04) invalid 5.8% copy 0.01 train 76s eval 1s
+[fast-T800-seed0-budget0.3] token budget 3.53e+06 -> 3000 steps
+[fast-T800-seed0-budget0.3] step     0 loss 6.9727 (0s)
+[fast-T800-seed0-budget0.3] step   200 loss 4.3652 (7s)
+[fast-T800-seed0-budget0.3] step   400 loss 2.8298 (14s)
+[fast-T800-seed0-budget0.3] step   600 loss 2.1202 (20s)
+[fast-T800-seed0-budget0.3] step   800 loss 1.8284 (27s)
+[fast-T800-seed0-budget0.3] step  1000 loss 1.6076 (33s)
+[fast-T800-seed0-budget0.3] step  1200 loss 1.5615 (39s)
+[fast-T800-seed0-budget0.3] step  1400 loss 1.4357 (46s)
+[fast-T800-seed0-budget0.3] step  1600 loss 1.2810 (52s)
+[fast-T800-seed0-budget0.3] step  1800 loss 1.2605 (59s)
+[fast-T800-seed0-budget0.3] step  2000 loss 1.1348 (66s)
+[fast-T800-seed0-budget0.3] step  2200 loss 1.0980 (71s)
+[fast-T800-seed0-budget0.3] step  2400 loss 1.0568 (76s)
+[fast-T800-seed0-budget0.3] step  2600 loss 1.0380 (82s)
+[fast-T800-seed0-budget0.3] step  2800 loss 1.0275 (89s)
+[fast-T800-seed0-budget0.3] step  2999 loss 1.0664 (97s)
+[fast-T800-seed0-budget0.3] test mse 5.377e-02 (codec 4.7e-05) invalid 16.0% copy 0.01 train 97s eval 1s
+[fast-T800-seed1-budget0.3] token budget 3.53e+06 -> 3000 steps
+[fast-T800-seed1-budget0.3] step     0 loss 6.9845 (0s)
+[fast-T800-seed1-budget0.3] step   200 loss 4.2999 (9s)
+[fast-T800-seed1-budget0.3] step   400 loss 2.7240 (15s)
+[fast-T800-seed1-budget0.3] step   600 loss 2.1255 (22s)
+[fast-T800-seed1-budget0.3] step   800 loss 1.8071 (28s)
+[fast-T800-seed1-budget0.3] step  1000 loss 1.6712 (35s)
+[fast-T800-seed1-budget0.3] step  1200 loss 1.4052 (41s)
+[fast-T800-seed1-budget0.3] step  1400 loss 1.3661 (48s)
+[fast-T800-seed1-budget0.3] step  1600 loss 1.1960 (55s)
+[fast-T800-seed1-budget0.3] step  1800 loss 1.1630 (61s)
+[fast-T800-seed1-budget0.3] step  2000 loss 1.1105 (67s)
+[fast-T800-seed1-budget0.3] step  2200 loss 1.0525 (72s)
+[fast-T800-seed1-budget0.3] step  2400 loss 1.0019 (78s)
+[fast-T800-seed1-budget0.3] step  2600 loss 0.9586 (83s)
+[fast-T800-seed1-budget0.3] step  2800 loss 0.9850 (88s)
+[fast-T800-seed1-budget0.3] step  2999 loss 0.9543 (93s)
+[fast-T800-seed1-budget0.3] test mse 4.567e-02 (codec 4.7e-05) invalid 14.4% copy 0.01 train 93s eval 1s
+[fast-T800-seed2-budget0.3] token budget 3.53e+06 -> 3000 steps
+[fast-T800-seed2-budget0.3] step     0 loss 6.9320 (0s)
+[fast-T800-seed2-budget0.3] step   200 loss 4.2901 (5s)
+[fast-T800-seed2-budget0.3] step   400 loss 2.7788 (10s)
+[fast-T800-seed2-budget0.3] step   600 loss 2.1563 (15s)
+[fast-T800-seed2-budget0.3] step   800 loss 1.8371 (19s)
+[fast-T800-seed2-budget0.3] step  1000 loss 1.5558 (24s)
+[fast-T800-seed2-budget0.3] step  1200 loss 1.4462 (29s)
+[fast-T800-seed2-budget0.3] step  1400 loss 1.2848 (34s)
+[fast-T800-seed2-budget0.3] step  1600 loss 1.2235 (38s)
+[fast-T800-seed2-budget0.3] step  1800 loss 1.1474 (43s)
+[fast-T800-seed2-budget0.3] step  2000 loss 1.0687 (48s)
+[fast-T800-seed2-budget0.3] step  2200 loss 1.0017 (53s)
+[fast-T800-seed2-budget0.3] step  2400 loss 0.9780 (57s)
+[fast-T800-seed2-budget0.3] step  2600 loss 1.0156 (62s)
+[fast-T800-seed2-budget0.3] step  2800 loss 0.9573 (67s)
+[fast-T800-seed2-budget0.3] step  2999 loss 0.9586 (72s)
+[fast-T800-seed2-budget0.3] test mse 5.336e+01 (codec 4.7e-05) invalid 16.0% copy 0.01 train 72s eval 1s
+[dct-T25-seed0-budget0.1] token budget 6.97e+05 -> 363 steps
+[dct-T25-seed0-budget0.1] step     0 loss 4.6144 (0s)
+[dct-T25-seed0-budget0.1] step   200 loss 0.7321 (5s)
+[dct-T25-seed0-budget0.1] step   362 loss 0.7219 (9s)
+[dct-T25-seed0-budget0.1] test mse 3.395e-01 (codec 5.5e-04) invalid 0.0% copy 0.71 train 9s eval 1s
+[dct-T25-seed1-budget0.1] token budget 6.97e+05 -> 363 steps
+[dct-T25-seed1-budget0.1] step     0 loss 4.6914 (0s)
+[dct-T25-seed1-budget0.1] step   200 loss 0.7984 (5s)
+[dct-T25-seed1-budget0.1] step   362 loss 0.7157 (8s)
+[dct-T25-seed1-budget0.1] test mse 3.463e-01 (codec 5.5e-04) invalid 0.0% copy 0.62 train 8s eval 1s
+[dct-T25-seed2-budget0.1] token budget 6.97e+05 -> 363 steps
+[dct-T25-seed2-budget0.1] step     0 loss 4.7596 (0s)
+[dct-T25-seed2-budget0.1] step   200 loss 0.7899 (5s)
+[dct-T25-seed2-budget0.1] step   362 loss 0.7260 (8s)
+[dct-T25-seed2-budget0.1] test mse 3.105e-01 (codec 5.5e-04) invalid 0.0% copy 0.78 train 8s eval 1s
+[dct-T200-seed0-budget0.1] token budget 8.42e+05 -> 64 steps
+[dct-T200-seed0-budget0.1] step     0 loss 6.0702 (1s)
+[dct-T200-seed0-budget0.1] step    63 loss 1.8320 (10s)
+[dct-T200-seed0-budget0.1] test mse 3.071e-01 (codec 1.3e-04) invalid 0.0% copy 1.00 train 10s eval 8s
+[dct-T200-seed1-budget0.1] token budget 8.42e+05 -> 64 steps
+[dct-T200-seed1-budget0.1] step     0 loss 5.9050 (0s)
+[dct-T200-seed1-budget0.1] step    63 loss 1.6403 (9s)
+[dct-T200-seed1-budget0.1] test mse 2.905e-01 (codec 1.3e-04) invalid 0.0% copy 0.99 train 9s eval 9s
+[dct-T200-seed2-budget0.1] token budget 8.42e+05 -> 64 steps
+[dct-T200-seed2-budget0.1] step     0 loss 5.8549 (0s)
+[dct-T200-seed2-budget0.1] step    63 loss 1.7437 (9s)
+[dct-T200-seed2-budget0.1] test mse 3.069e-01 (codec 1.3e-04) invalid 0.0% copy 1.00 train 9s eval 9s
+[dct-T800-seed0-budget0.1] token budget 1.18e+06 -> 23 steps
+[dct-T800-seed0-budget0.1] step     0 loss 6.6392 (2s)
+[dct-T800-seed0-budget0.1] step    22 loss 3.6806 (28s)
+[dct-T800-seed0-budget0.1] test mse 3.067e-01 (codec 4.7e-05) invalid 0.0% copy 1.00 train 28s eval 122s
+[dct-T800-seed1-budget0.1] token budget 1.18e+06 -> 23 steps
+[dct-T800-seed1-budget0.1] step     0 loss 6.5087 (1s)
+[dct-T800-seed1-budget0.1] step    22 loss 3.4897 (29s)
+[dct-T800-seed1-budget0.1] test mse 3.067e-01 (codec 4.7e-05) invalid 0.0% copy 1.00 train 29s eval 109s
+[dct-T800-seed2-budget0.1] token budget 1.18e+06 -> 23 steps
+[dct-T800-seed2-budget0.1] step     0 loss 6.5506 (1s)
+[dct-T800-seed2-budget0.1] step    22 loss 3.4773 (29s)
+[dct-T800-seed2-budget0.1] test mse 3.067e-01 (codec 4.7e-05) invalid 0.0% copy 1.00 train 29s eval 130s
+[dct-T25-seed0-budget0.3] token budget 2.09e+06 -> 1089 steps
+[dct-T25-seed0-budget0.3] step     0 loss 4.6144 (0s)
+[dct-T25-seed0-budget0.3] step   200 loss 0.7161 (6s)
+[dct-T25-seed0-budget0.3] step   400 loss 0.5847 (12s)
+[dct-T25-seed0-budget0.3] step   600 loss 0.4129 (18s)
+[dct-T25-seed0-budget0.3] step   800 loss 0.3199 (25s)
+[dct-T25-seed0-budget0.3] step  1000 loss 0.2999 (31s)
+[dct-T25-seed0-budget0.3] step  1088 loss 0.2972 (33s)
+[dct-T25-seed0-budget0.3] test mse 6.478e-03 (codec 5.5e-04) invalid 0.0% copy 0.55 train 33s eval 1s
+[dct-T25-seed1-budget0.3] token budget 2.09e+06 -> 1089 steps
+[dct-T25-seed1-budget0.3] step     0 loss 4.6914 (0s)
+[dct-T25-seed1-budget0.3] step   200 loss 0.7750 (6s)
+[dct-T25-seed1-budget0.3] step   400 loss 0.6376 (12s)
+[dct-T25-seed1-budget0.3] step   600 loss 0.4142 (18s)
+[dct-T25-seed1-budget0.3] step   800 loss 0.3469 (24s)
+[dct-T25-seed1-budget0.3] step  1000 loss 0.3210 (30s)
+[dct-T25-seed1-budget0.3] step  1088 loss 0.3448 (32s)
+[dct-T25-seed1-budget0.3] test mse 1.027e-02 (codec 5.5e-04) invalid 0.0% copy 0.55 train 32s eval 1s
+[dct-T25-seed2-budget0.3] token budget 2.09e+06 -> 1089 steps
+[dct-T25-seed2-budget0.3] step     0 loss 4.7596 (0s)
+[dct-T25-seed2-budget0.3] step   200 loss 0.7614 (6s)
+[dct-T25-seed2-budget0.3] step   400 loss 0.4708 (12s)
+[dct-T25-seed2-budget0.3] step   600 loss 0.3588 (18s)
+[dct-T25-seed2-budget0.3] step   800 loss 0.2920 (24s)
+[dct-T25-seed2-budget0.3] step  1000 loss 0.2883 (30s)
+[dct-T25-seed2-budget0.3] step  1088 loss 0.2790 (33s)
+[dct-T25-seed2-budget0.3] test mse 7.687e-03 (codec 5.5e-04) invalid 0.0% copy 0.55 train 33s eval 1s
+[dct-T200-seed0-budget0.3] token budget 2.53e+06 -> 192 steps
+[dct-T200-seed0-budget0.3] step     0 loss 6.0702 (0s)
+[dct-T200-seed0-budget0.3] step   191 loss 0.3240 (31s)
+[dct-T200-seed0-budget0.3] test mse 3.085e-01 (codec 1.3e-04) invalid 0.0% copy 0.99 train 31s eval 10s
+[dct-T200-seed1-budget0.3] token budget 2.53e+06 -> 192 steps
+[dct-T200-seed1-budget0.3] step     0 loss 5.9050 (0s)
+[dct-T200-seed1-budget0.3] step   191 loss 0.3154 (31s)
+[dct-T200-seed1-budget0.3] test mse 3.078e-01 (codec 1.3e-04) invalid 0.0% copy 0.98 train 31s eval 10s
+[dct-T200-seed2-budget0.3] token budget 2.53e+06 -> 192 steps
+[dct-T200-seed2-budget0.3] step     0 loss 5.8549 (0s)
+[dct-T200-seed2-budget0.3] step   191 loss 0.3130 (30s)
+[dct-T200-seed2-budget0.3] test mse 3.088e-01 (codec 1.3e-04) invalid 0.0% copy 0.98 train 30s eval 10s
+[dct-T800-seed0-budget0.3] token budget 3.53e+06 -> 69 steps
+[dct-T800-seed0-budget0.3] step     0 loss 6.6392 (1s)
+[dct-T800-seed0-budget0.3] step    68 loss 2.2594 (81s)
+[dct-T800-seed0-budget0.3] test mse 3.067e-01 (codec 4.7e-05) invalid 0.0% copy 1.00 train 81s eval 125s
+[dct-T800-seed1-budget0.3] token budget 3.53e+06 -> 69 steps
+[dct-T800-seed1-budget0.3] step     0 loss 6.5087 (1s)
+[dct-T800-seed1-budget0.3] step    68 loss 2.0533 (104s)
+[dct-T800-seed1-budget0.3] test mse 3.300e-01 (codec 4.7e-05) invalid 0.0% copy 1.00 train 104s eval 146s
+[dct-T800-seed2-budget0.3] token budget 3.53e+06 -> 69 steps
+[dct-T800-seed2-budget0.3] step     0 loss 6.5506 (2s)
+[dct-T800-seed2-budget0.3] step    68 loss 2.0779 (123s)
+[dct-T800-seed2-budget0.3] test mse 3.067e-01 (codec 4.7e-05) invalid 0.0% copy 1.00 train 123s eval 180s
+[dct-T25-seed0-budget1] token budget 6.97e+06 -> 3630 steps
+[dct-T25-seed0-budget1] step     0 loss 4.6144 (0s)
+[dct-T25-seed0-budget1] step   200 loss 0.8065 (5s)
+[dct-T25-seed0-budget1] step   400 loss 0.5925 (9s)
+[dct-T25-seed0-budget1] step   600 loss 0.3976 (13s)
+[dct-T25-seed0-budget1] step   800 loss 0.3113 (18s)
+[dct-T25-seed0-budget1] step  1000 loss 0.2686 (22s)
+[dct-T25-seed0-budget1] step  1200 loss 0.2569 (27s)
+[dct-T25-seed0-budget1] step  1400 loss 0.2300 (32s)
+[dct-T25-seed0-budget1] step  1600 loss 0.2214 (37s)
+[dct-T25-seed0-budget1] step  1800 loss 0.2048 (42s)
+[dct-T25-seed0-budget1] step  2000 loss 0.1958 (47s)
+[dct-T25-seed0-budget1] step  2200 loss 0.1809 (53s)
+[dct-T25-seed0-budget1] step  2400 loss 0.1550 (58s)
+[dct-T25-seed0-budget1] step  2600 loss 0.1511 (63s)
+[dct-T25-seed0-budget1] step  2800 loss 0.1485 (68s)
+[dct-T25-seed0-budget1] step  3000 loss 0.1458 (74s)
+[dct-T25-seed0-budget1] step  3200 loss 0.1441 (79s)
+[dct-T25-seed0-budget1] step  3400 loss 0.1403 (84s)
+[dct-T25-seed0-budget1] step  3600 loss 0.1400 (90s)
+[dct-T25-seed0-budget1] step  3629 loss 0.1351 (90s)
+[dct-T25-seed0-budget1] test mse 1.099e-03 (codec 5.5e-04) invalid 0.0% copy 0.54 train 90s eval 1s
+[dct-T25-seed1-budget1] token budget 6.97e+06 -> 3630 steps
+[dct-T25-seed1-budget1] step     0 loss 4.6914 (0s)
+[dct-T25-seed1-budget1] step   200 loss 0.8824 (5s)
+[dct-T25-seed1-budget1] step   400 loss 0.5839 (11s)
+[dct-T25-seed1-budget1] step   600 loss 0.3567 (16s)
+[dct-T25-seed1-budget1] step   800 loss 0.3159 (21s)
+[dct-T25-seed1-budget1] step  1000 loss 0.3135 (26s)
+[dct-T25-seed1-budget1] step  1200 loss 0.2570 (31s)
+[dct-T25-seed1-budget1] step  1400 loss 0.2458 (37s)
+[dct-T25-seed1-budget1] step  1600 loss 0.2221 (42s)
+[dct-T25-seed1-budget1] step  1800 loss 0.2170 (47s)
+[dct-T25-seed1-budget1] step  2000 loss 0.1898 (52s)
+[dct-T25-seed1-budget1] step  2200 loss 0.1751 (57s)
+[dct-T25-seed1-budget1] step  2400 loss 0.1614 (62s)
+[dct-T25-seed1-budget1] step  2600 loss 0.1528 (67s)
+[dct-T25-seed1-budget1] step  2800 loss 0.1451 (72s)
+[dct-T25-seed1-budget1] step  3000 loss 0.1397 (77s)
+[dct-T25-seed1-budget1] step  3200 loss 0.1357 (81s)
+[dct-T25-seed1-budget1] step  3400 loss 0.1302 (86s)
+[dct-T25-seed1-budget1] step  3600 loss 0.1461 (91s)
+[dct-T25-seed1-budget1] step  3629 loss 0.1344 (91s)
+[dct-T25-seed1-budget1] test mse 1.202e-03 (codec 5.5e-04) invalid 0.0% copy 0.54 train 91s eval 1s
+[dct-T25-seed2-budget1] token budget 6.97e+06 -> 3630 steps
+[dct-T25-seed2-budget1] step     0 loss 4.7596 (0s)
+[dct-T25-seed2-budget1] step   200 loss 0.8402 (5s)
+[dct-T25-seed2-budget1] step   400 loss 0.4367 (9s)
+[dct-T25-seed2-budget1] step   600 loss 0.3509 (14s)
+[dct-T25-seed2-budget1] step   800 loss 0.3108 (19s)
+[dct-T25-seed2-budget1] step  1000 loss 0.2703 (23s)
+[dct-T25-seed2-budget1] step  1200 loss 0.2503 (28s)
+[dct-T25-seed2-budget1] step  1400 loss 0.2387 (33s)
+[dct-T25-seed2-budget1] step  1600 loss 0.2079 (38s)
+[dct-T25-seed2-budget1] step  1800 loss 0.1910 (42s)
+[dct-T25-seed2-budget1] step  2000 loss 0.1795 (47s)
+[dct-T25-seed2-budget1] step  2200 loss 0.1623 (52s)
+[dct-T25-seed2-budget1] step  2400 loss 0.1513 (57s)
+[dct-T25-seed2-budget1] step  2600 loss 0.1324 (61s)
+[dct-T25-seed2-budget1] step  2800 loss 0.1290 (67s)
+[dct-T25-seed2-budget1] step  3000 loss 0.1249 (73s)
+[dct-T25-seed2-budget1] step  3200 loss 0.1262 (78s)
+[dct-T25-seed2-budget1] step  3400 loss 0.1439 (83s)
+[dct-T25-seed2-budget1] step  3600 loss 0.1223 (88s)
+[dct-T25-seed2-budget1] step  3629 loss 0.1264 (90s)
+[dct-T25-seed2-budget1] test mse 1.063e-03 (codec 5.5e-04) invalid 0.0% copy 0.54 train 90s eval 1s
+[dct-T200-seed0-budget1] token budget 8.42e+06 -> 642 steps
+[dct-T200-seed0-budget1] step     0 loss 6.0702 (0s)
+[dct-T200-seed0-budget1] step   200 loss 0.1695 (26s)
+[dct-T200-seed0-budget1] step   400 loss 0.1287 (52s)
+[dct-T200-seed0-budget1] step   600 loss 0.1295 (77s)
+[dct-T200-seed0-budget1] step   641 loss 0.1263 (82s)
+[dct-T200-seed0-budget1] test mse 2.846e-01 (codec 1.3e-04) invalid 0.0% copy 0.98 train 82s eval 7s
+[dct-T200-seed1-budget1] token budget 8.42e+06 -> 642 steps
+[dct-T200-seed1-budget1] step     0 loss 5.9050 (0s)
+[dct-T200-seed1-budget1] step   200 loss 0.1928 (25s)
+[dct-T200-seed1-budget1] step   400 loss 0.1322 (51s)
+[dct-T200-seed1-budget1] step   600 loss 0.1245 (78s)
+[dct-T200-seed1-budget1] step   641 loss 0.1281 (84s)
+[dct-T200-seed1-budget1] test mse 3.135e-01 (codec 1.3e-04) invalid 0.0% copy 0.97 train 84s eval 8s
+[dct-T200-seed2-budget1] token budget 8.42e+06 -> 642 steps
+[dct-T200-seed2-budget1] step     0 loss 5.8549 (0s)
+[dct-T200-seed2-budget1] step   200 loss 0.1927 (28s)
+[dct-T200-seed2-budget1] step   400 loss 0.1322 (56s)
+[dct-T200-seed2-budget1] step   600 loss 0.1328 (84s)
+[dct-T200-seed2-budget1] step   641 loss 0.1283 (90s)
+[dct-T200-seed2-budget1] test mse 3.111e-01 (codec 1.3e-04) invalid 0.0% copy 0.97 train 90s eval 8s
+[dct-T800-seed0-budget1] token budget 1.18e+07 -> 228 steps
+[dct-T800-seed0-budget1] step     0 loss 6.6392 (2s)
+[dct-T800-seed0-budget1] step   200 loss 0.1319 (225s)
+[dct-T800-seed0-budget1] step   227 loss 0.1361 (255s)
+[dct-T800-seed0-budget1] test mse 3.070e-01 (codec 4.7e-05) invalid 0.0% copy 1.00 train 255s eval 98s
+[dct-T800-seed1-budget1] token budget 1.18e+07 -> 228 steps
+[dct-T800-seed1-budget1] step     0 loss 6.5087 (1s)
+[dct-T800-seed1-budget1] step   200 loss 0.1417 (208s)
+[dct-T800-seed1-budget1] step   227 loss 0.1358 (229s)
+[dct-T800-seed1-budget1] test mse 3.070e-01 (codec 4.7e-05) invalid 0.0% copy 0.99 train 229s eval 65s
+[dct-T800-seed2-budget1] token budget 1.18e+07 -> 228 steps
+[dct-T800-seed2-budget1] step     0 loss 6.5506 (1s)
+[dct-T800-seed2-budget1] step   200 loss 0.1416 (208s)
+[dct-T800-seed2-budget1] step   227 loss 0.1342 (236s)
+[dct-T800-seed2-budget1] test mse 3.069e-01 (codec 4.7e-05) invalid 0.0% copy 0.99 train 236s eval 74s
+[naive-T25-seed0-budget0.1] token budget 6.97e+05 -> 363 steps
+[naive-T25-seed0-budget0.1] step     0 loss 5.5869 (0s)
+[naive-T25-seed0-budget0.1] step   200 loss 3.1461 (4s)
+[naive-T25-seed0-budget0.1] step   362 loss 2.8660 (7s)
+[naive-T25-seed0-budget0.1] test mse 1.349e-02 (codec 1.2e-05) invalid 0.0% copy 0.18 train 7s eval 0s
+[naive-T25-seed1-budget0.1] token budget 6.97e+05 -> 363 steps
+[naive-T25-seed1-budget0.1] step     0 loss 5.5748 (0s)
+[naive-T25-seed1-budget0.1] step   200 loss 3.1491 (4s)
+[naive-T25-seed1-budget0.1] step   362 loss 2.8378 (6s)
+[naive-T25-seed1-budget0.1] test mse 1.051e-02 (codec 1.2e-05) invalid 0.0% copy 0.17 train 6s eval 0s
+[naive-T25-seed2-budget0.1] token budget 6.97e+05 -> 363 steps
+[naive-T25-seed2-budget0.1] step     0 loss 5.5747 (0s)
+[naive-T25-seed2-budget0.1] step   200 loss 3.1848 (4s)
+[naive-T25-seed2-budget0.1] step   362 loss 2.9538 (6s)
+[naive-T25-seed2-budget0.1] test mse 1.211e-02 (codec 1.2e-05) invalid 0.0% copy 0.18 train 6s eval 0s
+[naive-T200-seed0-budget0.1] token budget 8.42e+05 -> 64 steps
+[naive-T200-seed0-budget0.1] step     0 loss 5.5830 (0s)
+[naive-T200-seed0-budget0.1] step    63 loss 4.0864 (8s)
+[naive-T200-seed0-budget0.1] test mse 3.352e-01 (codec 1.2e-05) invalid 0.0% copy 0.99 train 8s eval 7s
+[naive-T200-seed1-budget0.1] token budget 8.42e+05 -> 64 steps
+[naive-T200-seed1-budget0.1] step     0 loss 5.5991 (0s)
+[naive-T200-seed1-budget0.1] step    63 loss 4.0604 (9s)
+[naive-T200-seed1-budget0.1] test mse 4.032e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 9s eval 9s
+[naive-T200-seed2-budget0.1] token budget 8.42e+05 -> 64 steps
+[naive-T200-seed2-budget0.1] step     0 loss 5.5872 (0s)
+[naive-T200-seed2-budget0.1] step    63 loss 4.0945 (7s)
+[naive-T200-seed2-budget0.1] test mse 4.135e-01 (codec 1.2e-05) invalid 0.0% copy 0.93 train 7s eval 6s
+[naive-T800-seed0-budget0.1] token budget 1.18e+06 -> 23 steps
+[naive-T800-seed0-budget0.1] step     0 loss 5.5655 (1s)
+[naive-T800-seed0-budget0.1] step    22 loss 4.4731 (22s)
+[naive-T800-seed0-budget0.1] test mse 3.925e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 22s eval 104s
+[naive-T800-seed1-budget0.1] token budget 1.18e+06 -> 23 steps
+[naive-T800-seed1-budget0.1] step     0 loss 5.5748 (1s)
+[naive-T800-seed1-budget0.1] step    22 loss 4.4802 (23s)
+[naive-T800-seed1-budget0.1] test mse 3.531e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 23s eval 79s
+[naive-T800-seed2-budget0.1] token budget 1.18e+06 -> 23 steps
+[naive-T800-seed2-budget0.1] step     0 loss 5.5848 (1s)
+[naive-T800-seed2-budget0.1] step    22 loss 4.4245 (22s)
+[naive-T800-seed2-budget0.1] test mse 6.643e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 22s eval 74s
+[naive-T25-seed0-budget0.3] token budget 2.09e+06 -> 1089 steps
+[naive-T25-seed0-budget0.3] step     0 loss 5.5869 (0s)
+[naive-T25-seed0-budget0.3] step   200 loss 3.0206 (3s)
+[naive-T25-seed0-budget0.3] step   400 loss 2.1735 (6s)
+[naive-T25-seed0-budget0.3] step   600 loss 1.8957 (10s)
+[naive-T25-seed0-budget0.3] step   800 loss 1.7454 (13s)
+[naive-T25-seed0-budget0.3] step  1000 loss 1.6992 (16s)
+[naive-T25-seed0-budget0.3] step  1088 loss 1.7024 (17s)
+[naive-T25-seed0-budget0.3] test mse 2.618e-03 (codec 1.2e-05) invalid 0.0% copy 0.06 train 17s eval 0s
+[naive-T25-seed1-budget0.3] token budget 2.09e+06 -> 1089 steps
+[naive-T25-seed1-budget0.3] step     0 loss 5.5748 (0s)
+[naive-T25-seed1-budget0.3] step   200 loss 3.0597 (3s)
+[naive-T25-seed1-budget0.3] step   400 loss 2.2011 (6s)
+[naive-T25-seed1-budget0.3] step   600 loss 1.8345 (10s)
+[naive-T25-seed1-budget0.3] step   800 loss 1.6884 (13s)
+[naive-T25-seed1-budget0.3] step  1000 loss 1.6527 (16s)
+[naive-T25-seed1-budget0.3] step  1088 loss 1.6862 (17s)
+[naive-T25-seed1-budget0.3] test mse 1.944e-03 (codec 1.2e-05) invalid 0.0% copy 0.06 train 17s eval 0s
+[naive-T25-seed2-budget0.3] token budget 2.09e+06 -> 1089 steps
+[naive-T25-seed2-budget0.3] step     0 loss 5.5747 (0s)
+[naive-T25-seed2-budget0.3] step   200 loss 3.0719 (3s)
+[naive-T25-seed2-budget0.3] step   400 loss 2.2199 (6s)
+[naive-T25-seed2-budget0.3] step   600 loss 1.9104 (10s)
+[naive-T25-seed2-budget0.3] step   800 loss 1.6963 (13s)
+[naive-T25-seed2-budget0.3] step  1000 loss 1.7099 (16s)
+[naive-T25-seed2-budget0.3] step  1088 loss 1.6337 (18s)
+[naive-T25-seed2-budget0.3] test mse 1.805e-03 (codec 1.2e-05) invalid 0.0% copy 0.06 train 18s eval 0s
+[naive-T200-seed0-budget0.3] token budget 2.53e+06 -> 192 steps
+[naive-T200-seed0-budget0.3] step     0 loss 5.5830 (0s)
+[naive-T200-seed0-budget0.3] step   191 loss 2.3846 (24s)
+[naive-T200-seed0-budget0.3] test mse 5.085e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 24s eval 7s
+[naive-T200-seed1-budget0.3] token budget 2.53e+06 -> 192 steps
+[naive-T200-seed1-budget0.3] step     0 loss 5.5991 (0s)
+[naive-T200-seed1-budget0.3] step   191 loss 2.4601 (27s)
+[naive-T200-seed1-budget0.3] test mse 5.587e-01 (codec 1.2e-05) invalid 0.0% copy 0.99 train 27s eval 7s
+[naive-T200-seed2-budget0.3] token budget 2.53e+06 -> 192 steps
+[naive-T200-seed2-budget0.3] step     0 loss 5.5872 (0s)
+[naive-T200-seed2-budget0.3] step   191 loss 2.4253 (28s)
+[naive-T200-seed2-budget0.3] test mse 5.401e-01 (codec 1.2e-05) invalid 0.0% copy 0.99 train 28s eval 7s
+[naive-T800-seed0-budget0.3] token budget 3.53e+06 -> 69 steps
+[naive-T800-seed0-budget0.3] step     0 loss 5.5655 (1s)
+[naive-T800-seed0-budget0.3] step    68 loss 3.4546 (68s)
+[naive-T800-seed0-budget0.3] test mse 4.983e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 68s eval 101s
+[naive-T800-seed1-budget0.3] token budget 3.53e+06 -> 69 steps
+[naive-T800-seed1-budget0.3] step     0 loss 5.5748 (3s)
+[naive-T800-seed1-budget0.3] step    68 loss 3.4244 (92s)
+[naive-T800-seed1-budget0.3] test mse 7.553e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 92s eval 109s
+[naive-T800-seed2-budget0.3] token budget 3.53e+06 -> 69 steps
+[naive-T800-seed2-budget0.3] step     0 loss 5.5848 (1s)
+[naive-T800-seed2-budget0.3] step    68 loss 3.4407 (92s)
+[naive-T800-seed2-budget0.3] test mse 9.218e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 92s eval 196s
+[naive-T25-seed0-budget1] token budget 6.97e+06 -> 3630 steps
+[naive-T25-seed0-budget1] step     0 loss 5.5869 (1s)
+[naive-T25-seed0-budget1] step   200 loss 3.4831 (9s)
+[naive-T25-seed0-budget1] step   400 loss 2.2716 (16s)
+[naive-T25-seed0-budget1] step   600 loss 1.9386 (24s)
+[naive-T25-seed0-budget1] step   800 loss 1.7121 (32s)
+[naive-T25-seed0-budget1] step  1000 loss 1.5567 (40s)
+[naive-T25-seed0-budget1] step  1200 loss 1.4273 (49s)
+[naive-T25-seed0-budget1] step  1400 loss 1.3348 (54s)
+[naive-T25-seed0-budget1] step  1600 loss 1.2862 (58s)
+[naive-T25-seed0-budget1] step  1800 loss 1.1666 (62s)
+[naive-T25-seed0-budget1] step  2000 loss 1.1713 (67s)
+[naive-T25-seed0-budget1] step  2200 loss 1.0850 (71s)
+[naive-T25-seed0-budget1] step  2400 loss 0.9814 (75s)
+[naive-T25-seed0-budget1] step  2600 loss 0.9649 (79s)
+[naive-T25-seed0-budget1] step  2800 loss 0.9245 (84s)
+[naive-T25-seed0-budget1] step  3000 loss 0.9300 (88s)
+[naive-T25-seed0-budget1] step  3200 loss 0.8967 (92s)
+[naive-T25-seed0-budget1] step  3400 loss 0.9088 (96s)
+[naive-T25-seed0-budget1] step  3600 loss 0.8746 (100s)
+[naive-T25-seed0-budget1] step  3629 loss 0.8795 (101s)
+[naive-T25-seed0-budget1] test mse 3.661e-04 (codec 1.2e-05) invalid 0.0% copy 0.05 train 101s eval 1s
+[naive-T25-seed1-budget1] token budget 6.97e+06 -> 3630 steps
+[naive-T25-seed1-budget1] step     0 loss 5.5748 (0s)
+[naive-T25-seed1-budget1] step   200 loss 3.4922 (4s)
+[naive-T25-seed1-budget1] step   400 loss 2.2821 (8s)
+[naive-T25-seed1-budget1] step   600 loss 1.8803 (12s)
+[naive-T25-seed1-budget1] step   800 loss 1.6548 (17s)
+[naive-T25-seed1-budget1] step  1000 loss 1.5284 (21s)
+[naive-T25-seed1-budget1] step  1200 loss 1.4063 (25s)
+[naive-T25-seed1-budget1] step  1400 loss 1.3486 (29s)
+[naive-T25-seed1-budget1] step  1600 loss 1.2757 (33s)
+[naive-T25-seed1-budget1] step  1800 loss 1.1852 (37s)
+[naive-T25-seed1-budget1] step  2000 loss 1.1453 (41s)
+[naive-T25-seed1-budget1] step  2200 loss 1.0635 (49s)
+[naive-T25-seed1-budget1] step  2400 loss 0.9857 (56s)
+[naive-T25-seed1-budget1] step  2600 loss 0.9533 (63s)
+[naive-T25-seed1-budget1] step  2800 loss 0.9204 (70s)
+[naive-T25-seed1-budget1] step  3000 loss 0.9041 (77s)
+[naive-T25-seed1-budget1] step  3200 loss 0.9068 (83s)
+[naive-T25-seed1-budget1] step  3400 loss 0.8526 (90s)
+[naive-T25-seed1-budget1] step  3600 loss 0.8952 (97s)
+[naive-T25-seed1-budget1] step  3629 loss 0.8855 (98s)
+[naive-T25-seed1-budget1] test mse 3.493e-04 (codec 1.2e-05) invalid 0.0% copy 0.05 train 98s eval 1s
+[naive-T25-seed2-budget1] token budget 6.97e+06 -> 3630 steps
+[naive-T25-seed2-budget1] step     0 loss 5.5747 (0s)
+[naive-T25-seed2-budget1] step   200 loss 3.5314 (7s)
+[naive-T25-seed2-budget1] step   400 loss 2.3479 (13s)
+[naive-T25-seed2-budget1] step   600 loss 1.9334 (20s)
+[naive-T25-seed2-budget1] step   800 loss 1.7278 (27s)
+[naive-T25-seed2-budget1] step  1000 loss 1.6403 (35s)
+[naive-T25-seed2-budget1] step  1200 loss 1.4887 (42s)
+[naive-T25-seed2-budget1] step  1400 loss 1.3818 (49s)
+[naive-T25-seed2-budget1] step  1600 loss 1.3800 (56s)
+[naive-T25-seed2-budget1] step  1800 loss 1.2718 (63s)
+[naive-T25-seed2-budget1] step  2000 loss 1.1704 (69s)
+[naive-T25-seed2-budget1] step  2200 loss 1.1160 (76s)
+[naive-T25-seed2-budget1] step  2400 loss 1.0531 (81s)
+[naive-T25-seed2-budget1] step  2600 loss 1.0049 (85s)
+[naive-T25-seed2-budget1] step  2800 loss 0.9878 (89s)
+[naive-T25-seed2-budget1] step  3000 loss 0.9834 (93s)
+[naive-T25-seed2-budget1] step  3200 loss 0.9770 (97s)
+[naive-T25-seed2-budget1] step  3400 loss 0.9583 (101s)
+[naive-T25-seed2-budget1] step  3600 loss 0.9792 (105s)
+[naive-T25-seed2-budget1] step  3629 loss 0.9371 (105s)
+[naive-T25-seed2-budget1] test mse 3.232e-04 (codec 1.2e-05) invalid 0.0% copy 0.05 train 105s eval 1s
+[naive-T200-seed0-budget1] token budget 8.42e+06 -> 642 steps
+[naive-T200-seed0-budget1] step     0 loss 5.5830 (0s)
+[naive-T200-seed0-budget1] step   200 loss 1.4024 (34s)
+[naive-T200-seed0-budget1] step   400 loss 0.7623 (68s)
+[naive-T200-seed0-budget1] step   600 loss 0.7088 (102s)
+[naive-T200-seed0-budget1] step   641 loss 0.6930 (109s)
+[naive-T200-seed0-budget1] test mse 1.902e-01 (codec 1.2e-05) invalid 0.0% copy 0.57 train 109s eval 9s
+[naive-T200-seed1-budget1] token budget 8.42e+06 -> 642 steps
+[naive-T200-seed1-budget1] step     0 loss 5.5991 (0s)
+[naive-T200-seed1-budget1] step   200 loss 1.4470 (39s)
+[naive-T200-seed1-budget1] step   400 loss 0.7846 (83s)
+[naive-T200-seed1-budget1] step   600 loss 0.6776 (132s)
+[naive-T200-seed1-budget1] step   641 loss 0.7096 (140s)
+[naive-T200-seed1-budget1] test mse 1.821e-01 (codec 1.2e-05) invalid 0.0% copy 0.57 train 140s eval 14s
+[naive-T200-seed2-budget1] token budget 8.42e+06 -> 642 steps
+[naive-T200-seed2-budget1] step     0 loss 5.5872 (1s)
+[naive-T200-seed2-budget1] step   200 loss 1.4409 (39s)
+[naive-T200-seed2-budget1] step   400 loss 0.7655 (76s)
+[naive-T200-seed2-budget1] step   600 loss 0.7148 (103s)
+[naive-T200-seed2-budget1] step   641 loss 0.6904 (108s)
+[naive-T200-seed2-budget1] test mse 1.595e-01 (codec 1.2e-05) invalid 0.0% copy 0.54 train 108s eval 6s
+[naive-T800-seed0-budget1] token budget 1.18e+07 -> 228 steps
+[naive-T800-seed0-budget1] step     0 loss 5.5655 (1s)
+[naive-T800-seed0-budget1] step   200 loss 1.4073 (223s)
+[naive-T800-seed0-budget1] step   227 loss 1.4643 (249s)
+[naive-T800-seed0-budget1] test mse 5.717e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 249s eval 75s
+[naive-T800-seed1-budget1] token budget 1.18e+07 -> 228 steps
+[naive-T800-seed1-budget1] step     0 loss 5.5748 (1s)
+[naive-T800-seed1-budget1] step   200 loss 1.5979 (201s)
+[naive-T800-seed1-budget1] step   227 loss 1.5210 (226s)
+[naive-T800-seed1-budget1] test mse 4.975e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 226s eval 79s
+[naive-T800-seed2-budget1] token budget 1.18e+07 -> 228 steps
+[naive-T800-seed2-budget1] step     0 loss 5.5848 (1s)
+[naive-T800-seed2-budget1] step   200 loss 1.5486 (191s)
+[naive-T800-seed2-budget1] step   227 loss 1.4351 (220s)
+[naive-T800-seed2-budget1] test mse 5.742e-01 (codec 1.2e-05) invalid 0.0% copy 1.00 train 220s eval 87s
