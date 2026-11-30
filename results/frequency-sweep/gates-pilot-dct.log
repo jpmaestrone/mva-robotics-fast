@@ -1,0 +1,59 @@
+nohup: ignoring input
+1867 demos (93% expert success), 117600 train chunks, 100.0 tokens/chunk, vocab 531, data 258s
+/home/onyxia/work/mva-robotics-fast/experiments/frequency_sweep/train_eval.py:321: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  schedule.step()
+{"step": 250, "train_loss": 0.5907377600669861, "seconds": 13.711181879043579, "tokens_per_second": 117860.00756579007}
+{"step": 500, "train_loss": 0.5397619605064392, "seconds": 46.270105838775635, "tokens_per_second": 69850.71551946817}
+{"step": 750, "train_loss": 0.5107231736183167, "seconds": 77.70744895935059, "tokens_per_second": 62387.84138359797}
+{"curve": {"step": 1000, "trained_tokens": 6464000, "train_seconds": 111.41920018196106, "offline_plan_velocity_nmse": 0.00865213155741779, "offline_invalid_decode_fraction": 0.0, "success_rate": 0.0, "collision_rate": 0.90625, "invalid_decode_fraction": 0.0, "tracking_error_mean_mm": 16.04205799736802, "tube_violation_rate": 0.96875, "closed_loop_plan_velocity_nmse": null, "episodes": 32}}
+{"step": 1000, "train_loss": 0.4691745340824127, "seconds": 111.41920328140259, "tokens_per_second": 58015.133923318324, "val_loss_per_token": 0.4435736774668801, "val_loss_per_chunk": 44.80094142415489}
+{"step": 1250, "train_loss": 0.4303005039691925, "seconds": 165.2791576385498, "tokens_per_second": 48886.98681336585}
+{"step": 1500, "train_loss": 0.41105395555496216, "seconds": 199.0223343372345, "tokens_per_second": 48718.150313575155}
+{"step": 1750, "train_loss": 0.40309345722198486, "seconds": 231.08536171913147, "tokens_per_second": 48951.60782078861}
+{"curve": {"step": 2000, "trained_tokens": 12928000, "train_seconds": 264.93246960639954, "offline_plan_velocity_nmse": 0.006711969277901346, "offline_invalid_decode_fraction": 0.0, "success_rate": 0.34375, "collision_rate": 0.46875, "invalid_decode_fraction": 0.0, "tracking_error_mean_mm": 9.10402321366123, "tube_violation_rate": 0.5625, "closed_loop_plan_velocity_nmse": null, "episodes": 32}}
+{"step": 2000, "train_loss": 0.39903584122657776, "seconds": 264.9324722290039, "tokens_per_second": 48797.34028535852, "val_loss_per_token": 0.3741078283248493, "val_loss_per_chunk": 37.78489066080978}
+{"step": 2250, "train_loss": 0.37758252024650574, "seconds": 306.99622654914856, "tokens_per_second": 47375.175139723025}
+{"step": 2500, "train_loss": 0.36694374680519104, "seconds": 330.5586462020874, "tokens_per_second": 48886.93787220004}
+{"step": 2750, "train_loss": 0.3718467950820923, "seconds": 354.1011061668396, "tokens_per_second": 50200.3515109738}
+{"curve": {"step": 3000, "trained_tokens": 19392000, "train_seconds": 377.69399523735046, "offline_plan_velocity_nmse": 0.006274590444383996, "offline_invalid_decode_fraction": 0.0, "success_rate": 0.40625, "collision_rate": 0.46875, "invalid_decode_fraction": 0.0, "tracking_error_mean_mm": 6.780947258888798, "tube_violation_rate": 0.40625, "closed_loop_plan_velocity_nmse": null, "episodes": 32}}
+{"step": 3000, "train_loss": 0.35222259163856506, "seconds": 377.6939969062805, "tokens_per_second": 51343.15122517516, "val_loss_per_token": 0.35379444933069987, "val_loss_per_chunk": 35.73323938240069}
+{"step": 3250, "train_loss": 0.3642982542514801, "seconds": 417.4403886795044, "tokens_per_second": 50325.748465439414}
+{"step": 3500, "train_loss": 0.34624505043029785, "seconds": 440.9801535606384, "tokens_per_second": 51303.89614436245}
+{"step": 3750, "train_loss": 0.35253724455833435, "seconds": 464.5093789100647, "tokens_per_second": 52184.09164714238}
+{"curve": {"step": 4000, "trained_tokens": 25856000, "train_seconds": 488.0513892173767, "offline_plan_velocity_nmse": 0.0051056694408953066, "offline_invalid_decode_fraction": 0.0, "success_rate": 0.625, "collision_rate": 0.1875, "invalid_decode_fraction": 0.0, "tracking_error_mean_mm": 4.945289293114153, "tube_violation_rate": 0.3125, "closed_loop_plan_velocity_nmse": null, "episodes": 32}}
+{"step": 4000, "train_loss": 0.34586456418037415, "seconds": 488.0513906478882, "tokens_per_second": 52978.027509923006, "val_loss_per_token": 0.34051529312800305, "val_loss_per_chunk": 34.39204460592831}
+{"step": 4250, "train_loss": 0.34507429599761963, "seconds": 530.6865572929382, "tokens_per_second": 51766.90387662391}
+{"step": 4500, "train_loss": 0.3515987694263458, "seconds": 564.4226059913635, "tokens_per_second": 51535.85219874253}
+{"step": 4750, "train_loss": 0.33048346638679504, "seconds": 596.4847722053528, "tokens_per_second": 51474.910057602414}
+{"step": 5000, "train_loss": 0.3676355183124542, "seconds": 630.1894900798798, "tokens_per_second": 51286.16155738058, "val_loss_per_token": 0.3378800776703606, "val_loss_per_chunk": 34.12588784470642}
+{"offline_plan_error": {"chunks": 500, "velocity_nmse": 0.005119084563631261, "gripper_agreement": null, "invalid_decode_fraction": 0.0}}
+{"run": "trace-gates-dct-050hz-seed1", "success_rate": 0.63, "collision_rate": 0.19, "invalid_decode_fraction": 0.0, "mean_generated_tokens": 100.0, "closed_loop_plan_velocity_nmse": 0.001093876660071675, "tracking_error_mean_mm": 4.08594195100729, "tube_violation_rate": 0.32, "offline_plan_velocity_nmse": 0.005119084563631261, "train_seconds": 651, "eval_seconds": 148}
+1884 demos (94% expert success), 118720 train chunks, 200.0 tokens/chunk, vocab 683, data 281s
+/home/onyxia/work/mva-robotics-fast/experiments/frequency_sweep/train_eval.py:321: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  schedule.step()
+{"step": 250, "train_loss": 0.3658733069896698, "seconds": 45.62985706329346, "tokens_per_second": 70480.1681832811}
+{"step": 500, "train_loss": 0.3121519684791565, "seconds": 90.35198259353638, "tokens_per_second": 71188.25525871896}
+{"step": 750, "train_loss": 0.2868282198905945, "seconds": 135.39499950408936, "tokens_per_second": 71258.1707990523}
+{"curve": {"step": 1000, "trained_tokens": 12864000, "train_seconds": 176.29597544670105, "offline_plan_velocity_nmse": 0.010759500901807838, "offline_invalid_decode_fraction": 0.0, "success_rate": 0.0, "collision_rate": 0.9375, "invalid_decode_fraction": 0.0, "tracking_error_mean_mm": 22.096886034865886, "tube_violation_rate": 1.0, "closed_loop_plan_velocity_nmse": null, "episodes": 32}}
+{"step": 1000, "train_loss": 0.2641621530056, "seconds": 176.29597902297974, "tokens_per_second": 72968.19854480748, "val_loss_per_token": 0.26280629017656304, "val_loss_per_chunk": 52.824064325489175}
+{"step": 1250, "train_loss": 0.2510795593261719, "seconds": 252.1921305656433, "tokens_per_second": 63760.91103213279}
+{"step": 1500, "train_loss": 0.24038578569889069, "seconds": 297.12707328796387, "tokens_per_second": 64941.911171113905}
+{"step": 1750, "train_loss": 0.23224610090255737, "seconds": 342.8505871295929, "tokens_per_second": 65661.25550046314}
+{"curve": {"step": 2000, "trained_tokens": 25728000, "train_seconds": 384.0041377544403, "offline_plan_velocity_nmse": 0.00567341133900439, "offline_invalid_decode_fraction": 0.0, "success_rate": 0.09375, "collision_rate": 0.71875, "invalid_decode_fraction": 0.0, "tracking_error_mean_mm": 11.241225060953594, "tube_violation_rate": 0.8125, "closed_loop_plan_velocity_nmse": null, "episodes": 32}}
+{"step": 2000, "train_loss": 0.24838446080684662, "seconds": 384.0041399002075, "tokens_per_second": 66999.27768144902, "val_loss_per_token": 0.22328942516119063, "val_loss_per_chunk": 44.88117445739932}
+{"step": 2250, "train_loss": 0.23547212779521942, "seconds": 459.9581558704376, "tokens_per_second": 62927.46335854306}
+{"step": 2500, "train_loss": 0.21723084151744843, "seconds": 504.87615299224854, "tokens_per_second": 63698.789909955914}
+{"step": 2750, "train_loss": 0.223226398229599, "seconds": 550.9315044879913, "tokens_per_second": 64211.248969827415}
+{"curve": {"step": 3000, "trained_tokens": 38592000, "train_seconds": 591.5891892910004, "offline_plan_velocity_nmse": 0.004792334338536041, "offline_invalid_decode_fraction": 0.0, "success_rate": 0.34375, "collision_rate": 0.46875, "invalid_decode_fraction": 0.0, "tracking_error_mean_mm": 7.86372195482077, "tube_violation_rate": 0.59375, "closed_loop_plan_velocity_nmse": null, "episodes": 32}}
+{"step": 3000, "train_loss": 0.2176063358783722, "seconds": 591.5891909599304, "tokens_per_second": 65234.457609645404, "val_loss_per_token": 0.2107561982013848, "val_loss_per_chunk": 42.36199583847834}
+{"step": 3250, "train_loss": 0.21014635264873505, "seconds": 667.4823579788208, "tokens_per_second": 62635.36331746249}
+{"step": 3500, "train_loss": 0.20660312473773956, "seconds": 712.4942750930786, "tokens_per_second": 63192.08669307296}
+{"step": 3750, "train_loss": 0.21446816623210907, "seconds": 758.8592100143433, "tokens_per_second": 63569.10394365275}
+{"curve": {"step": 4000, "trained_tokens": 51456000, "train_seconds": 799.5345280170441, "offline_plan_velocity_nmse": 0.004346180938220391, "offline_invalid_decode_fraction": 0.0, "success_rate": 0.4375, "collision_rate": 0.1875, "invalid_decode_fraction": 0.0, "tracking_error_mean_mm": 6.119179827835126, "tube_violation_rate": 0.46875, "closed_loop_plan_velocity_nmse": null, "episodes": 32}}
+{"step": 4000, "train_loss": 0.21296828985214233, "seconds": 799.5345299243927, "tokens_per_second": 64357.44558132579, "val_loss_per_token": 0.20473208984168254, "val_loss_per_chunk": 41.15115005817819}
+{"step": 4250, "train_loss": 0.20144924521446228, "seconds": 875.5025186538696, "tokens_per_second": 62446.42229477652}
+{"step": 4500, "train_loss": 0.22347448766231537, "seconds": 920.4684813022614, "tokens_per_second": 62889.71450505416}
+{"step": 4750, "train_loss": 0.21358706057071686, "seconds": 966.8070240020752, "tokens_per_second": 63201.857747227994}
+{"step": 5000, "train_loss": 0.21137993037700653, "seconds": 1013.4940769672394, "tokens_per_second": 63463.617066682775, "val_loss_per_token": 0.2029869065399163, "val_loss_per_chunk": 40.800368214523175}
+{"offline_plan_error": {"chunks": 500, "velocity_nmse": 0.005149558326215074, "gripper_agreement": null, "invalid_decode_fraction": 0.0}}
+{"run": "trace-gates-dct-100hz-seed1", "success_rate": 0.5, "collision_rate": 0.24, "invalid_decode_fraction": 0.0, "mean_generated_tokens": 200.0, "closed_loop_plan_velocity_nmse": 0.0016256024022847737, "tracking_error_mean_mm": 5.004055521137239, "tube_violation_rate": 0.41, "offline_plan_velocity_nmse": 0.005149558326215074, "train_seconds": 1046, "eval_seconds": 359}
