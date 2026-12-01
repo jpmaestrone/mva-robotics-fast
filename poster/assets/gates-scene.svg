@@ -20,7 +20,7 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 397.44  L 727.2 397.44  L 727.2 0  L 0 0  z " style="fill: #ffffff" />
+   <path d="M 0 397.44  L 727.2 397.44  L 727.2 0  L 0 0  z " style="fill: none" />
   </g>
   <g id="patch_2">
    <path d="M 0 66.96  L 727.2 66.96  L 727.2 0  L 0 0  z " style="fill: #e5f4ef" />
@@ -30,12 +30,12 @@
   </g>
   <g id="axes_1">
    <g id="patch_4">
-    <path d="M 148.177323 284.1696  L 364.498677 284.1696  L 364.498677 89.02656  L 148.177323 89.02656  z " style="fill: #ffffff" />
+    <path d="M 148.177323 284.1696  L 364.498677 284.1696  L 364.498677 89.02656  L 148.177323 89.02656  z " style="fill: none" />
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
      <g id="line2d_1">
-      <path d="M 163.30469 284.1696  L 163.30469 89.02656  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #dce5e9; stroke-linecap: square" />
+      <path d="M 163.30469 284.1696  L 163.30469 89.02656  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #ded7ca; stroke-linecap: square" />
      </g>
      <g id="line2d_2">
       <defs>
@@ -46,12 +46,12 @@
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #3c5162" x="163.30469" y="306.1696" transform="rotate(-0 163.30469 306.1696)">0</text>
+      <text style="font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #3c5162" x="163.30469" y="306.1696" transform="rotate(-0 163.30469 306.1696)">0</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_3">
-      <path d="M 223.81416 284.1696  L 223.81416 89.02656  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #dce5e9; stroke-linecap: square" />
+      <path d="M 223.81416 284.1696  L 223.81416 89.02656  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #ded7ca; stroke-linecap: square" />
      </g>
      <g id="line2d_4">
       <g>
@@ -59,12 +59,12 @@
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #3c5162" x="223.81416" y="306.1696" transform="rotate(-0 223.81416 306.1696)">10</text>
+      <text style="font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #3c5162" x="223.81416" y="306.1696" transform="rotate(-0 223.81416 306.1696)">10</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_5">
-      <path d="M 284.32363 284.1696  L 284.32363 89.02656  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #dce5e9; stroke-linecap: square" />
+      <path d="M 284.32363 284.1696  L 284.32363 89.02656  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #ded7ca; stroke-linecap: square" />
      </g>
      <g id="line2d_6">
       <g>
@@ -72,12 +72,12 @@
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #3c5162" x="284.32363" y="306.1696" transform="rotate(-0 284.32363 306.1696)">20</text>
+      <text style="font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #3c5162" x="284.32363" y="306.1696" transform="rotate(-0 284.32363 306.1696)">20</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_7">
-      <path d="M 344.8331 284.1696  L 344.8331 89.02656  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #dce5e9; stroke-linecap: square" />
+      <path d="M 344.8331 284.1696  L 344.8331 89.02656  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #ded7ca; stroke-linecap: square" />
      </g>
      <g id="line2d_8">
       <g>
@@ -85,17 +85,17 @@
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #3c5162" x="344.8331" y="306.1696" transform="rotate(-0 344.8331 306.1696)">30</text>
+      <text style="font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #3c5162" x="344.8331" y="306.1696" transform="rotate(-0 344.8331 306.1696)">30</text>
      </g>
     </g>
     <g id="text_5">
-     <text style="font-weight: 700; font-size: 14px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #13283b" x="256.338" y="333.9276" transform="rotate(-0 256.338 333.9276)">X position (cm)</text>
+     <text style="font-weight: 700; font-size: 15.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #13283b" x="256.338" y="333.9276" transform="rotate(-0 256.338 333.9276)">X position (cm)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
      <g id="line2d_9">
-      <path d="M 148.177323 276.605916  L 364.498677 276.605916  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #dce5e9; stroke-linecap: square" />
+      <path d="M 148.177323 276.605916  L 364.498677 276.605916  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #ded7ca; stroke-linecap: square" />
      </g>
      <g id="line2d_10">
       <defs>
@@ -106,12 +106,12 @@
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #3c5162" x="139.177323" y="283.105916" transform="rotate(-0 139.177323 283.105916)">−10</text>
+      <text style="font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #3c5162" x="139.177323" y="283.105916" transform="rotate(-0 139.177323 283.105916)">−10</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_11">
-      <path d="M 148.177323 216.096447  L 364.498677 216.096447  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #dce5e9; stroke-linecap: square" />
+      <path d="M 148.177323 216.096447  L 364.498677 216.096447  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #ded7ca; stroke-linecap: square" />
      </g>
      <g id="line2d_12">
       <g>
@@ -119,12 +119,12 @@
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #3c5162" x="139.177323" y="222.596447" transform="rotate(-0 139.177323 222.596447)">0</text>
+      <text style="font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #3c5162" x="139.177323" y="222.596447" transform="rotate(-0 139.177323 222.596447)">0</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_13">
-      <path d="M 148.177323 155.586977  L 364.498677 155.586977  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #dce5e9; stroke-linecap: square" />
+      <path d="M 148.177323 155.586977  L 364.498677 155.586977  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #ded7ca; stroke-linecap: square" />
      </g>
      <g id="line2d_14">
       <g>
@@ -132,12 +132,12 @@
       </g>
      </g>
      <g id="text_8">
-      <text style="font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #3c5162" x="139.177323" y="162.086977" transform="rotate(-0 139.177323 162.086977)">10</text>
+      <text style="font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #3c5162" x="139.177323" y="162.086977" transform="rotate(-0 139.177323 162.086977)">10</text>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_15">
-      <path d="M 148.177323 95.077507  L 364.498677 95.077507  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #dce5e9; stroke-linecap: square" />
+      <path d="M 148.177323 95.077507  L 364.498677 95.077507  " clip-path="url(#p37f01c943e)" style="fill: none; stroke: #ded7ca; stroke-linecap: square" />
      </g>
      <g id="line2d_16">
       <g>
@@ -145,11 +145,11 @@
       </g>
      </g>
      <g id="text_9">
-      <text style="font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #3c5162" x="139.177323" y="101.577507" transform="rotate(-0 139.177323 101.577507)">20</text>
+      <text style="font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #3c5162" x="139.177323" y="101.577507" transform="rotate(-0 139.177323 101.577507)">20</text>
      </g>
     </g>
     <g id="text_10">
-     <text style="font-weight: 700; font-size: 14px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #13283b" x="101.316135" y="186.59808" transform="rotate(-90 101.316135 186.59808)">Y position (cm)</text>
+     <text style="font-weight: 700; font-size: 15.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #13283b" x="101.316135" y="186.59808" transform="rotate(-90 101.316135 186.59808)">Y position (cm)</text>
     </g>
    </g>
    <g id="patch_5">
@@ -209,25 +209,25 @@
     <path d="M 191.217295 188.709248  Q 193.808858 186.224185 196.400421 183.739121  " style="fill: none; stroke: #3c5162; stroke-width: 1.1; stroke-linecap: round" />
    </g>
    <g id="text_11">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #13283b" x="178.432058" y="205.090079" transform="rotate(-0 178.432058 205.090079)">Start</text>
+    <text style="font-weight: 700; font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #13283b" x="178.432058" y="205.090079" transform="rotate(-0 178.432058 205.090079)">Start</text>
    </g>
    <g id="patch_16">
     <path d="M 336.130589 231.780042  Q 337.481361 234.441306 338.832134 237.10257  " style="fill: none; stroke: #3c5162; stroke-width: 1.1; stroke-linecap: round" />
    </g>
    <g id="text_12">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #13283b" x="329.705732" y="223.24292" transform="rotate(-0 329.705732 223.24292)">Finish</text>
+    <text style="font-weight: 700; font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: middle; fill: #13283b" x="329.705732" y="223.24292" transform="rotate(-0 329.705732 223.24292)">Finish</text>
    </g>
    <g id="patch_17">
     <path d="M 245.273232 113.492041  Q 238.51318 114.889485 231.753128 116.286929  " style="fill: none; stroke: #3c5162; stroke-width: 1.1; stroke-linecap: round" />
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: start; fill: #13283b" x="249.228137" y="112.51059" transform="rotate(-0 249.228137 112.51059)">Gate 1</text>
+    <text style="font-weight: 700; font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: start; fill: #13283b" x="249.228137" y="112.51059" transform="rotate(-0 249.228137 112.51059)">Gate 1</text>
    </g>
    <g id="patch_18">
     <path d="M 245.355401 260.421138  Q 255.871091 261.515677 266.386781 262.610216  " style="fill: none; stroke: #3c5162; stroke-width: 1.1; stroke-linecap: round" />
    </g>
    <g id="text_14">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #13283b" x="241.361906" y="261.968981" transform="rotate(-0 241.361906 261.968981)">Gate 2</text>
+    <text style="font-weight: 700; font-size: 14.5px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: end; fill: #13283b" x="241.361906" y="261.968981" transform="rotate(-0 241.361906 261.968981)">Gate 2</text>
    </g>
   </g>
   </g>

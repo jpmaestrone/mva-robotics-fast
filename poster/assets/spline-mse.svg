@@ -25,7 +25,7 @@ L 586.8 212.4
 L 586.8 0 
 L 0 0 
 z
-" style="fill: #ffffff"/>
+" style="fill: none"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -34,7 +34,7 @@ L 562.7412 167.796
 L 562.7412 55.224 
 L 68.6556 55.224 
 z
-" style="fill: #ffffff"/>
+" style="fill: none"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
@@ -111,7 +111,7 @@ L 0 3
      <g id="line2d_7">
       <path d="M 68.6556 162.983193 
 L 562.7412 162.983193 
-" clip-path="url(#p5f217f9756)" style="fill: none; stroke: #e2dfd8; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p5f217f9756)" style="fill: none; stroke: #ded7ca; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_8">
       <defs>
@@ -131,7 +131,7 @@ L -3 0
      <g id="line2d_9">
       <path d="M 68.6556 136.886848 
 L 562.7412 136.886848 
-" clip-path="url(#p5f217f9756)" style="fill: none; stroke: #e2dfd8; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p5f217f9756)" style="fill: none; stroke: #ded7ca; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_10">
       <g>
@@ -146,7 +146,7 @@ L 562.7412 136.886848
      <g id="line2d_11">
       <path d="M 68.6556 110.790503 
 L 562.7412 110.790503 
-" clip-path="url(#p5f217f9756)" style="fill: none; stroke: #e2dfd8; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p5f217f9756)" style="fill: none; stroke: #ded7ca; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_12">
       <g>
@@ -161,7 +161,7 @@ L 562.7412 110.790503
      <g id="line2d_13">
       <path d="M 68.6556 76.293012 
 L 562.7412 76.293012 
-" clip-path="url(#p5f217f9756)" style="fill: none; stroke: #e2dfd8; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p5f217f9756)" style="fill: none; stroke: #ded7ca; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_14">
       <g>
@@ -273,7 +273,7 @@ L 91.75023 39.809592
      </g>
     </g>
     <g id="text_12">
-     <text style="font-size: 12.4px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: start; fill: #23211d" x="101.67023" y="44.149592" transform="rotate(-0 101.67023 44.149592)">Bins</text>
+     <text style="font-size: 13.4px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: start; fill: #23211d" x="101.67023" y="44.149592" transform="rotate(-0 101.67023 44.149592)">Bins</text>
     </g>
     <g id="line2d_19">
      <path d="M 143.965855 39.809592 
@@ -285,7 +285,7 @@ L 170.005855 39.809592
      </g>
     </g>
     <g id="text_13">
-     <text style="font-size: 12.4px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: start; fill: #23211d" x="179.925855" y="44.149592" transform="rotate(-0 179.925855 44.149592)">DCT-only</text>
+     <text style="font-size: 13.4px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: start; fill: #23211d" x="179.925855" y="44.149592" transform="rotate(-0 179.925855 44.149592)">DCT-only</text>
     </g>
     <g id="line2d_20">
      <path d="M 250.642668 39.809592 
@@ -297,7 +297,7 @@ L 276.682668 39.809592
      </g>
     </g>
     <g id="text_14">
-     <text style="font-size: 12.4px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: start; fill: #23211d" x="286.602668" y="44.149592" transform="rotate(-0 286.602668 44.149592)">FAST</text>
+     <text style="font-size: 13.4px; font-family: 'Avenir Next', 'DejaVu Sans', 'Arial'; text-anchor: start; fill: #23211d" x="286.602668" y="44.149592" transform="rotate(-0 286.602668 44.149592)">FAST</text>
     </g>
    </g>
   </g>
