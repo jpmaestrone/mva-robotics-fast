@@ -20,7 +20,7 @@ from experiments.aloha.compare_aloha_codecs import (
 )
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 METHODS = {
     "fast": ("FAST+", "#006b80", "o", "-"),
     "bins_stride_25": ("Stride-25 bins", "#a94913", "s", ":"),

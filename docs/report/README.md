@@ -1,43 +1,65 @@
-# MVA Robotics report
+# When does FAST help with robot actions?
 
-The report follows the single-column ICML adaptation supplied in `references/mva-robotics-template`. Its source is split by section. The course style and bibliography files are included so it can also be compiled independently of the original template directory.
+Juan Pedro Maestrone and Pedro Pertusso · MVA Robotics · December 2026
 
-## Build
+**[Read the report (PDF)](report.pdf)** · [Research poster](../../poster/poster.pdf) · [Experiment overview](../../experiments/docs/overview.md)
 
-From the repository root:
+Our seven-page report studies how action tokenization affects trajectory prediction, compression and closed-loop control. It follows the MVA Robotics course template.
+
+## Report files
+
+| Path | Contents |
+| --- | --- |
+| [report.tex](report.tex) | Main LaTeX document, including the abstract and LLM-use declaration |
+| [sections/](sections/) | Introduction, problem statement, methodology, results and conclusion |
+| [figures/](figures/) | Report figures and the ALOHA figure-generation script |
+| [references.bib](references.bib) | Bibliography |
+| [template/](template/) | Course template and its LaTeX style dependencies |
+
+## Build the report
+
+Install [Tectonic](https://tectonic-typesetting.github.io/), then run from the repository root:
 
 ```sh
 cd docs/report
-tectonic report.tex
+tectonic -Z search-path=template report.tex
 ```
 
-Open `report.pdf` and check that it is within the strict eight-page limit, including references and the LLM declaration. The course expects five pages and allows extra space when needed. The T1 font encoding in `report.tex` allows Tectonic to use the Times fonts selected by the template.
+In VS Code, open [report.tex](report.tex) with the LaTeX Workshop extension and run **Build LaTeX project**. The file's magic comments select Tectonic and add the `template/` directory to its search path automatically. Tectonic must be on your editor's `PATH`.
 
-## Evidence and figures
+The included template and figure files are sufficient to compile the PDF. The course expects a five-page report, with a strict maximum of eight pages, including references and the LLM-use declaration.
 
-- Spline prediction: `outputs/spline/`, `outputs/spline-compute/`, `outputs/spline-equal-updates/` and `outputs/spline-latency/`. The 800-sample fixed-position baseline runs each used 228 optimizer updates at batch size 64. The follow-up used 14,618 at batch size 1. The decoding follow-up is documented in [the spline experiment log](../experiment-log/spline.md).
-- Gates: the 48 tracked `results/frequency-sweep/outputs/gates-sweep/*/metrics.json` files. Training seeds share the same demonstrations within each frequency, but training chunk counts vary. The earlier overview's 118,720 chunks refer to 100 Hz.
+## Experiment sources
 
-  | Hz | Demonstrations retained | Training chunks |
-  | ---: | ---: | ---: |
-  | 10 | 1,862 | 117,320 |
-  | 25 | 1,847 | 145,400 |
-  | 50 | 1,867 | 117,600 |
-  | 100 | 1,884 | 118,720 |
+For experiment settings and run instructions, see the [experiment overview](../../experiments/docs/overview.md) and [experiment logs](../experiment-log/README.md). The following saved outputs support the results reported here. Paths beginning with `outputs/` refer to local experiment artifacts.
 
-  At 25 Hz, rounding the chunk stride to two frames gives 12.5 chunk starts per second instead of the nominal ten. The hard pick-and-place results come from [the frequency sweep log](../experiment-log/frequency-sweep.md).
-- ALOHA: `outputs/aloha-codec-test/test.json`, `outputs/aloha-insertion-held-out/test.json` and `outputs/bpe-ablation-validation/results.json`.
-- SO100: `outputs/smolvla-so100-clipping/fine-tuned-0-100.json` and `outputs/smolvla-so100-overflow/fine-tuned.json`.
-- LIBERO: `outputs/libero-codec-rollouts/eval/summary.json` and `same-input-codecs.json` from the same directory.
+| Study | Results and provenance |
+| --- | --- |
+| Spline prediction | [Experiment log](../experiment-log/spline.md) · `outputs/spline/`, `outputs/spline-compute/`, `outputs/spline-equal-updates/`, `outputs/spline-latency/` |
+| Gates and pick-and-place | [Experiment log](../experiment-log/frequency-sweep.md) · [48 gates runs](../../results/frequency-sweep/outputs/gates-sweep/) |
+| ALOHA | [Experiment log](../experiment-log/aloha.md) · `outputs/aloha-codec-test/test.json`, `outputs/aloha-insertion-held-out/test.json`, `outputs/bpe-ablation-validation/results.json` |
+| SmolVLA on SO100 | [Experiment log](../experiment-log/smolvla.md) · `outputs/smolvla-so100-clipping/fine-tuned-0-100.json`, `outputs/smolvla-so100-overflow/fine-tuned.json` |
+| LIBERO | [Experiment log](../experiment-log/libero.md) · `outputs/libero-codec-rollouts/eval/summary.json`, `same-input-codecs.json` |
 
-Most figures reuse the final poster vector artwork, exported with `rsvg-convert -f pdf1.5`. The gate illustration sits beside the results table, which reports the tracking errors and success rates across all frequencies. The LIBERO panel takes the last frame of each saved GIF for Spatial task 0, state 3, seed 3 in `outputs/libero-codec-rollouts/eval/libero_spatial/task-00/`. See the [poster figure sources](../../poster/README.md) for additional provenance.
+The gates training set is shared by the codecs within each control frequency. Its size varies across frequencies, as shown by the saved run metrics.
 
-The ALOHA comparison uses a shared legend and two panels of equal height. It plots saved episode means and reconstructs the first insertion test chunk from the pinned data and tokenizer, checking its token counts and MSE against the saved results. Regenerate it from the repository root with the existing ALOHA environment and local data and model checkpoint.
+| Control frequency (Hz) | Demonstrations | Training chunks |
+| ---: | ---: | ---: |
+| 10 | 1,862 | 117,320 |
+| 25 | 1,847 | 145,400 |
+| 50 | 1,867 | 117,600 |
+| 100 | 1,884 | 118,720 |
+
+At 25 Hz, the stride is rounded to two frames, which gives 12.5 chunk starts per second instead of the nominal ten.
+
+## Figures
+
+Most figures use the [poster artwork](../../poster/README.md#figure-sources), converted to vector PDFs with `rsvg-convert -f pdf1.5`. The LIBERO panel uses the final frames from the three matched Spatial rollouts at state 3, seed 3.
+
+The [ALOHA figure script](figures/plot_aloha.py) recreates the first held-out insertion chunk and checks its MSE and token counts against the saved test results. To regenerate that figure, run the following command from the repository root with the ALOHA environment, dataset and FAST+ checkpoint available locally.
 
 ```sh
 MPLCONFIGDIR=/tmp/fast-matplotlib-cache HF_HOME=/tmp/fast-hf-cache \
   HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-  .venv-aloha/bin/python -m docs.report.plot_aloha
+  .venv-aloha/bin/python -m docs.report.figures.plot_aloha
 ```
-
-The original experiments and their run instructions are linked from the [experiment overview](../../experiments/docs/overview.md). Some outputs are Git-ignored. The report uses the saved results without retraining the policies.

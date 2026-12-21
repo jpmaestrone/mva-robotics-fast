@@ -1,7 +1,13 @@
-% Compile from this directory with: tectonic report.tex
+% !TeX program = tectonic
+% !TeX options = -Z "search-path=%DIR%/template" --synctex --keep-logs --print "%DOC%.tex"
+% Compile from this directory with: tectonic -Z search-path=template report.tex
 \documentclass{article}
 % The Times fonts in the course style use the T1 encoding under Tectonic.
 \usepackage[T1]{fontenc}
+% Keep the supplied course template and its package dependencies together.
+\makeatletter
+\def\input@path{{template/}}
+\makeatother
 \usepackage{mva-robotics}
 \usepackage{placeins}
 
@@ -39,9 +45,9 @@ FAST compresses continuous robot actions in the frequency domain to reduce the r
 \input{sections/conclusion}
 
 \section*{Declaration of LLM Use}
-We used OpenAI Codex and Anthropic Claude to help us understand the FAST paper, design experiments, implement and debug code, analyse results, prepare figures and write the report. We checked explanations against the paper and released tokenizer, verified code by running the experiments and compared reported numbers with saved outputs, documenting configurations, results and limitations in our logs.
+We used OpenAI Codex and Anthropic Claude to help design experiments, implement and debug code, analyse results and prepare figures. For the report, they also helped us polish the wording and format the LaTeX document. We reviewed the code, ran the experiments and checked the report against the paper and our saved results.
 
-\bibliographystyle{icml2026}
+\bibliographystyle{template/icml2026}
 \bibliography{references}
 
 \end{document}
