@@ -1,0 +1,47 @@
+% Compile from this directory with: tectonic report.tex
+\documentclass{article}
+% The Times fonts in the course style use the T1 encoding under Tectonic.
+\usepackage[T1]{fontenc}
+\usepackage{mva-robotics}
+\usepackage{placeins}
+
+% Allow figures and text to share a page in the single-column layout.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\bibsep}{2pt}
+
+\title{When does FAST help with robot actions?}
+\author{%
+  Juan Pedro Maestrone\studentemail{juan.maestrone@ens-paris-saclay.fr}
+  \and
+  Pedro Pertusso\studentemail{pedro.pertusso@ens-paris-saclay.fr}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+FAST compresses continuous robot actions in the frequency domain to reduce the redundancy of per-step tokens at high control frequencies. We recreate the paper's spline prediction task and extend it to closed-loop planar tracing, where FAST achieves 98\% success at 100 Hz with 15.3 tokens per plan on average, compared with 3\% and 200 tokens for per-step binning. The discrete cosine transform accounts for most of the tracking improvement, while byte-pair encoding greatly shortens the sequences. We also study reconstruction on ALOHA demonstrations and SmolVLA predictions, and execute compressed actions with a fixed policy in LIBERO. These experiments show the advantages of encoding smooth, high-frequency motion in the frequency domain, while pick-and-place illustrates the importance of precisely timed gripper commands.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/problem-statement}
+\input{sections/methodology}
+\input{sections/results}
+\FloatBarrier
+\input{sections/conclusion}
+
+\section*{Declaration of LLM Use}
+Juan Pedro used OpenAI Codex and Pedro used Anthropic Claude. These tools helped us understand the FAST paper, design experiments, implement and debug code, analyse results, prepare figures and write the report. We checked explanations against the paper and released tokenizer, verified code by running the experiments and compared reported numbers with saved outputs, documenting configurations, results and limitations in our logs.
+
+\bibliographystyle{icml2026}
+\bibliography{references}
+
+\end{document}

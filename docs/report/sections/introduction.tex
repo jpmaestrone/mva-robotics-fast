@@ -1,0 +1,7 @@
+\section{Introduction}
+
+A vision-language-action (VLA) model predicts robot actions from observations and a language instruction. Discretizing continuous actions allows a language model to predict them as tokens, so one second of motion for a bimanual robot with 14 action dimensions at 50 Hz requires 700 tokens.
+
+\citet{pertsch2025fast} argue that this representation is poorly suited to high-frequency control because consecutive values along a smooth trajectory become increasingly similar, allowing a model to achieve a low loss simply by repeating the previous token. They propose Frequency-space Action Sequence Tokenization (FAST), which compresses action chunks with a discrete cosine transform (DCT), quantization and byte-pair encoding (BPE), and train autoregressive VLAs on tasks such as table bussing and shirt folding, where per-step binning policies make little progress. Their large-scale model reaches comparable performance to the flow-matching $\pi_0$ policy using about five times fewer training GPU hours.
+
+We recreate the paper's spline prediction task with a DCT-only ablation and extend the comparison to closed-loop tracing at different frequencies, then evaluate the released universal tokenizer, FAST+, on ALOHA demonstrations, fine-tuned SmolVLA predictions and two LIBERO tasks. Our code and experiment logs are available in the \href{https://github.com/jpmaestrone/mva-robotics-fast}{project repository}.

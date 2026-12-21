@@ -1,11 +1,11 @@
-# Local paper copies; keep references/README.md tracked
-/references/*.pdf
-/references/**/*.pdf
+# Local reference material and templates
+/references/
 
 # Downloaded data, model weights, and temporary experiment output
 /data/
 /models/
 /checkpoints/
+/output/
 /outputs/
 /results/raw/
 /results/tmp/
@@ -35,9 +35,14 @@ __pycache__/
 .env.*
 !.env.example
 .DS_Store
+/docs/temp.md
+*.swp
+*~
 
 # LaTeX intermediates; keep docs/project-plan.pdf trackable
 *.aux
+*.bbl
+*.blg
 *.log
 *.out
 *.toc
