@@ -1,0 +1,49 @@
+\section{Methodology}
+
+\subsection{Action tokenization}
+
+\paragraph{Per-step bins.}
+Using bounds $l_j$ and $u_j$ fitted on the training data, we normalize each action dimension $j$ and round the clipped values to one of 256 equally spaced levels.
+\[
+ X_{tj}=2\frac{A_{tj}-l_j}{u_j-l_j}-1,
+ \qquad
+ b_{tj}=\operatorname{round}\left(\frac{255}{2}
+          (\operatorname{clip}(X_{tj},-1,1)+1)\right).
+\]
+This gives $Td$ tokens in temporal order, which we shorten in offline experiments by subsampling frames (keeping the first and last) and linearly interpolating the intermediate actions.
+
+\paragraph{FAST.}
+The paper maps the first and 99th percentiles of each training action dimension to $-1$ and $1$, then applies an orthonormal DCT along the time axis of the normalized actions $X$. For $k=0,\ldots,T-1$, we obtain
+\[
+  C_{kj}=\sqrt{\frac{2-\delta_{k0}}{T}}
+          \sum_{t=0}^{T-1} X_{tj}
+          \cos\left(\frac{\pi k(t+1/2)}{T}\right).
+\]
+Here $\delta_{k0}$ is one at $k=0$ and zero otherwise, so the first coefficient describes the mean of the signal while subsequent coefficients describe variations at increasing frequencies. Since smooth trajectories tend to have most of their energy in the first few coefficients, scaling and rounding them, $Q_{kj}=\operatorname{round}(\gamma C_{kj})$, produces many zeros. A larger rounding scale $\gamma$ preserves more detail but generally requires more tokens.
+
+\begin{figure}[!htbp]
+\centering
+\(\displaystyle
+\underbrace{X}_{T\times d}
+\xrightarrow{\mathrm{DCT}}
+\underbrace{C}_{T\times d}
+\xrightarrow{\mathrm{round}(\gamma\,\cdot)}
+\underbrace{Q}_{T\times d}
+\xrightarrow{\mathrm{flatten}}
+\underbrace{q}_{Td}
+\xrightarrow{\mathrm{BPE}}
+\underbrace{(z_1,\ldots,z_L)}_{L\text{ tokens}}
+\)
+\caption{The FAST tokenizer. The quantized coefficients are flattened in order of increasing frequency, with the $d$ dimensions interleaved at each frequency.}
+\label{fig:codec}
+\end{figure}
+
+BPE merges frequent sequences of coefficients, including runs of zeros, into single tokens (Figure~\ref{fig:codec}). Decoding recovers the quantized matrix $Q$ exactly on a valid round trip, after which we apply the inverse DCT to $Q/\gamma$ to reconstruct $\widehat X$. Errors come from quantization, clipping and, when learning a policy, the predicted tokens.
+
+We fit FAST vocabularies of 1,024 tokens on training chunks, using byte-level BPE for splines and character-level BPE for tracing, and compare with DCT-only, which assigns one token per rounded coefficient. For ALOHA, SmolVLA and LIBERO we use FAST+'s released vocabulary of 2,048 tokens, fitted on approximately one million one-second action chunks from diverse robots \citep{pertsch2025fast,fastplus}.
+
+\subsection{Evaluating the representation}
+
+For each tokenizer we train a decoder-only Transformer with shared training examples and model and optimization settings at each rate, comparing fixed numbers of optimizer updates and, for splines, approximately matched sequence-position budgets as a proxy for cost that omits the quadratic dependence of attention on sequence length.
+
+We measure the mean squared error (MSE) of decoded actions relative to the original target in normalized units, using the same inputs for both codecs in offline experiments and including clipping in the error. In closed loop each codec can affect the next observation, so we also measure tracking error and task success. We report tokens per chunk and, to compare storage requirements across vocabulary sizes $V$, estimate the bit count as $L\lceil\log_2 V\rceil$, excluding length metadata and packing overhead.

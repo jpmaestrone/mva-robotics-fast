@@ -1,0 +1,152 @@
+\section{Results}
+
+\subsection{Predicting a cubic spline}
+
+Following \citet[Figure~3]{pertsch2025fast}, we predict cubic splines given four values drawn uniformly on $[-1,1]$ at times $0,1/3,2/3,1$, keeping the same 20,000 training, 1,000 validation and 1,000 test curves from $T=25$ to $800$. We apply the DCT directly with $\gamma=10$ and use training extrema for the bins. Since the paper leaves the architecture and budget unspecified, we qualitatively reproduce the setup with a four-layer Transformer (width 128, four heads) taking the four values as prefix embeddings. We train for 10,000 updates with batch size 64 using AdamW (learning rate $3\times10^{-4}$, warmup and cosine decay), with three seeds up to $T=200$ and one at $T=400$ and $800$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.87\linewidth]{figures/spline-mse.pdf}
+\caption{Median prediction MSE on 1,000 test splines after 10,000 training updates per codec. Values are averaged over three seeds at $T\leq 200$ and use a single seed at $T=400$ and $800$.}
+\label{fig:spline-mse}
+\end{figure}
+
+At $T=25$, binning gives median MSE $5.5\times10^{-5}$, compared with $5.9\times10^{-4}$ for DCT-only and $6.8\times10^{-4}$ for FAST, largely because rounding is relatively coarse at this rate (Figure~\ref{fig:spline-mse}). With a fixed scale, DCT reconstruction MSE alone falls from $5.5\times10^{-4}$ at $T=25$ to $4.7\times10^{-5}$ at $T=800$ as rounding error is averaged over more samples. By $T=800$ binning's prediction error rises to $3.3\times10^{-4}$, whereas DCT-only and FAST fall to $9.6\times10^{-5}$ and $1.0\times10^{-4}$. Both DCT variants remain close at every rate, while BPE reduces the sequence length at 800 samples to 13.4 tokens on average. Binning still learns the spline with enough updates, although with staircases and overshoots near extrema.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/spline-recorded-predictions.pdf}
+\caption{Predictions of the same held-out spline at $T=25$ and $800$ using approximately the same number of processed sequence positions across the three codecs within each rate (seed 0). At $T=800$, binning and DCT-only receive 228 updates and FAST receives 10,000, all with batch size 64.}
+\label{fig:spline-budget}
+\end{figure}
+
+Matching the sequence-position budget of FAST's 10,000 updates leaves the baselines only 228 updates at $T=800$, after which they have barely learned the curve (Figure~\ref{fig:spline-budget}). Median MSE over three seeds is $0.45$ for bins and $0.29$ for DCT-only, compared with FAST's $1.0\times10^{-4}$ in its single grid run, while binning still performs better at $T=25$.
+
+Using batch size one at $T=800$ matches the position budget with about 14,600 updates, reducing median MSE to $9.8\times10^{-2}$ for bins and $3.2\times10^{-2}$ for DCT-only (three seeds), albeit with noisier gradients and a fixed learning rate. On an Apple M5 at batch size one, binning generates 800 samples in 534 ms compared with 10 ms for FAST. These timings concern the same small autoregressive architecture, whereas the paper reports slower inference with its autoregressive VLA than with flow matching (Section VI-E).
+
+\paragraph{Invalid predictions.}
+At $T=800$, 3.9\% of equal-update FAST predictions fail to decode and return an all-zero curve, and rare incomplete UTF-8 byte sequences yield a replacement character interpreted as a huge coefficient despite the correct output shape. Retraining FAST with three seeds, we compare dropping invalid characters and padding or truncating coefficients with constraining the length during generation. At $T=800$ mean MSE decreases from $1.4\times10^{-2}$ to $1.0\times10^{-3}$ with repair and $1.5\times10^{-3}$ with constrained generation, while the median remains near $10^{-4}$. Both the shape and values of decoded coefficients therefore matter for control.
+
+\subsection{Learning to control a trajectory}
+
+In our tracing simulator, a point end effector follows a reference cubic B-spline for six seconds through two 14 mm gates at sharp turns, avoiding collisions and staying within 2 cm of the reference (Figure~\ref{fig:gates}). The policy predicts two-dimensional velocities from upcoming control points and four obstacle positions relative to the end effector, together with the spline phase.
+
+A scripted expert combines the reference displacement with proportional feedback, and we perturb velocities with temporally correlated noise to collect recovery motions before discarding failed episodes and splitting the rest 90/10 for training and validation. At 100 Hz we retain 1,884 demonstrations and 118,720 training chunks (117,320--145,400 chunks across rates due to varying demonstration acceptance and integer strides). All codecs share the data at each rate.
+
+A six-layer Transformer of width 256 predicts one second of motion, of which we execute the first half-second before replanning. We train for 15,000 updates with batch size 64 and three seeds, full training-range normalization and $\gamma=40$, masking FAST tokens that prevent decoding to exactly $Td$ coefficients within the token budget. Before training, codec-only expert execution yields 100\% success and less than 1 mm tracking error at 10, 50 and 100 Hz for all codecs.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.32\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{figures/gates-scene.pdf}
+\caption{Reference trajectory and gates in the simulated tracing task.}
+\label{fig:gates}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.65\linewidth}
+\vspace{0pt}
+\centering
+\captionof{table}{Closed-loop results over three seeds with 100 fixed evaluation states per run, using constrained FAST decoding.}
+\label{tab:gates}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrr}
+\toprule
+Control rate & Per-step bins & DCT-only & FAST & FAST tokens \\
+(Hz) & (\% / mm) & (\% / mm) & (\% / mm) & per chunk \\
+\midrule
+10  & 84 / 2.91 & 99 / 1.76 & 99 / 2.49 & 8.4 \\
+25  & 84 / 2.69 & 94 / 1.74 & 98 / 1.88 & 10.8 \\
+50  & 50 / 4.99 & 89 / 2.27 & 99 / 1.94 & 13.0 \\
+100 &  3 / 9.82 & 87 / 2.37 & 98 / 1.99 & 15.3 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{figure}
+
+All three policies achieve a mean tracking error below 3 mm at 10 Hz, whereas at 100 Hz binning reaches 9.82 mm with 3\% success and jagged trajectories that overshoot corners (Table~\ref{tab:gates}). DCT-only already reduces error to 2.37 mm with 87\% success, suggesting that predicting frequencies helps even with 200 tokens per chunk. BPE shortens the sequence to 15.3 tokens and increases success to 98\%. Collision rates at 100 Hz are 70\%, 3\% and 1\%, respectively, and binning's tracking error is at least 4.5 times FAST's in each seed.
+
+At 100 Hz, binning's normalized velocity MSE is about four times FAST's on held-out demonstration states and about one hundred times FAST's during its own rollouts, suggesting that errors compound away from demonstrated states. Lenient decoding, which pads or truncates coefficients, gives almost the same final tracking error as constrained decoding in our simplified state-based simulator with shared hyperparameters.
+
+\paragraph{Pick-and-place.}
+In our pick-and-place simulator with three velocity commands and a binary gripper command, binning succeeds on almost every episode with broad tolerances and outperforms FAST at 25--100 Hz with tighter tolerances (5 mm grasping, 7 mm placing), two waypoints and half-second replanning. At 100 Hz, success is 10\% for bins and 1\% for FAST despite FAST's lower velocity prediction error. In several FAST rollouts the gripper passes through the grasp region before closing, perhaps because a binary transition spreads its energy across many DCT coefficients, whose errors can shift the closure time. This hypothesis rests on eight traced episodes per run and one seed.
+
+\subsection{Compressing ALOHA demonstrations}
+
+We use simulated ALOHA human demonstrations of cube transfer and insertion from LeRobot \citep{zhao2023aloha,alohaCube,alohaInsertion}, with 14-dimensional actions at 50 Hz. Each task has 50 episodes divided into non-overlapping one-second chunks, with episodes 0--39 for normalization, 40--44 for validation and 45--49 for testing. Both codecs share first- and 99th-percentile training bounds and clipping, with $\gamma=10$ for FAST+ and the binning stride chosen on validation.
+
+\begin{table}[!htbp]
+\centering
+\caption{Action reconstruction on held-out ALOHA episodes (40 cube-transfer chunks and 50 insertion chunks). MSE is measured against the pre-clipping normalized actions. The subsampled strides chosen on validation are 12 for cube transfer and 25 for insertion.}
+\label{tab:aloha}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Cube transfer} & \multicolumn{2}{c}{Insertion} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Codec & Tokens & MSE & Tokens & MSE \\
+\midrule
+Full-rate bins & 700 & 0.000520 & 700 & 0.000316 \\
+Subsampled bins & 84 & 0.001428 & 42 & 0.004942 \\
+FAST+ & 46.8 & 0.000639 & 37.2 & 0.000393 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+FAST+ uses about 15 and 19 times fewer tokens than full-rate binning for cube transfer and insertion, respectively, with slightly higher MSE (Table~\ref{tab:aloha}), comparable to the 13.2-fold reduction for the paper's 14-dimensional, 50 Hz shirt-folding dataset (Table I of \citealp{pertsch2025fast}), using a dataset-fitted vocabulary. FAST+ also has 92\% lower error than subsampled bins on insertion at a similar token count, with an advantage on cube transfer even though the earlier stride grid gave binning a larger budget.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.99\linewidth]{figures/aloha-comparison.pdf}
+\caption{Insertion test reconstruction. Left, episode averages (small markers) and pooled means (large hollow markers). Right, the first test chunk's right-gripper trajectory, with the same colors for all three codecs.}
+\label{fig:aloha}
+\end{figure}
+
+FAST+ has lower gripper error than stride-25 bins in all five insertion episodes, with Figure~\ref{fig:aloha} illustrating how subsampling misses part of the right-gripper motion. Clipping accounts for much of the remaining error (1.8\% of values outside training bounds, MSE $0.000311$). Fitting BPE on cube-transfer training chunks at scale 10, we find that 92.3\% of validation coefficients are zero, and BPE compresses 700 coefficients to 48.4 tokens on average while preserving every coefficient across all 40 validation chunks.
+
+The released FAST+ tokenizer was trained on a mixture containing ALOHA, with unknown overlap with the held-out demonstrations, and the vocabularies differ in size, so similar token counts only approximately match coding budgets.
+
+\subsection{Compressing predictions of SmolVLA on SO100}
+
+We fine-tune SmolVLA \citep{shukor2025smolvla} on 35 SO100 pick-and-place episodes \citep{so100} for 500 updates (batch size four, T4 GPU). With shared training-fitted state and action statistics, both models predict 30 six-dimensional actions at 30 Hz from frames 30, 120 and 210 of ten held-out episodes. Prediction MSE against recorded actions decreases from 0.162 to 0.048 after fine-tuning.
+
+We encode each policy's predictions using FAST+ at scale 10 and subsampled bins with shared clipping, matching estimated bit count through the stride because FAST+ uses 11 bits per token and binning eight. We vary the training percentile coding bounds, retaining the original first- to 99th-percentile units for error.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/so100-paired-episodes.pdf}
+\caption{Paired reconstruction errors for the fine-tuned SmolVLA predictions with training min--max coding bounds, aggregated over three chunks from each of ten held-out episodes. Mean estimated sizes are 283 bits for FAST+ and 288 for binning.}
+\label{fig:so100}
+\end{figure}
+
+With min--max bounds, FAST+ averages 283 estimated bits with MSE $0.003047$, 25\% below binning six frames at 288 bits and MSE $0.004074$ (Figure~\ref{fig:so100}). Since clipping alone gives MSE $0.002374$, we also store out-of-range values in a separate stream of indices and half-precision values, reducing FAST+'s MSE to $0.000692$ at 774 bits including length and packing overhead. The comparison varies the bounds on the same predictions from one fine-tuning seed.
+
+\subsection{Executing reconstructed actions in LIBERO}
+
+In LIBERO \citep{liu2023libero}, a fixed PulseVLA-LIBERO checkpoint \citep{pulsevla} predicts 50 seven-dimensional actions, of which we execute the first ten before replanning. We compare original commands, FAST+ at scale 80 (chosen on previously inspected Object-task actions) and full-rate bins, clipping denormalized predictions and final commands to $[-1,1]$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Success with the fixed PulseVLA policy on eight matched LIBERO settings, using task 0 of Spatial and Goal, initial states 3 and 4 and seeds 3 and 4. All conditions use shared clipping.}
+\label{tab:libero}
+\begin{tabular}{lrrr}
+\toprule
+Task & Original & FAST+ & Full-rate bins \\
+\midrule
+Spatial (bowl onto plate) & 3/4 & 4/4 & 4/4 \\
+Goal (open middle drawer) & 4/4 & 4/4 & 4/4 \\
+\midrule
+Total & 7/8 & 8/8 & 8/8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both codecs succeed in all eight matched settings (Table~\ref{tab:libero}), while the original policy fails once to place the bowl on the plate in Spatial (Figure~\ref{fig:libero}). In another setting of the same task FAST+ and bins succeed in 81 and 213 actions, respectively.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{figures/libero-terminal-frames.png}
+\caption{Final observations on Spatial task 0, initial state 3 and seed 3. From left to right, the bounded original policy reaches its 280-action limit, FAST+ succeeds in 172 actions and full-rate bins in 77.}
+\label{fig:libero}
+\end{figure}
+
+Encoding the 97 complete bounded ten-step chunks from the original rollouts, FAST+ uses 35.8 tokens with MSE $1.22\times10^{-5}$, compared with 70 tokens and $4.88\times10^{-6}$ for full-rate bins, while both preserve gripper signs. FAST+ roughly halves sequence length with 2.49 times the MSE. We apply codecs after prediction for two tasks and one fixed policy, whereas the paper's VLA experiments train models to predict action tokens directly.

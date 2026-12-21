@@ -1,0 +1,8 @@
+\section{Problem Statement}
+
+Let $s$ be the observation available to a policy and $A=(a_0,\ldots,a_{T-1})\in\mathbb{R}^{T\times d}$ a chunk of expert actions, with $d$ action dimensions and $T=f\tau$ samples for control frequency $f$ and chunk duration $\tau$. An action tokenizer maps $A$ to a sequence of symbols $z=(z_1,\ldots,z_L)$ whose decoding approximates the original chunk. For a variable-length sequence we include an end-of-sequence symbol, and the negative log-likelihood of the target sequence is
+\[
+  \mathcal{L}(\theta)=-\sum_{i=1}^{L}\log p_\theta(z_i\mid s,z_{<i}).
+\]
+
+We increase $f$ while keeping the chunk duration fixed to examine whether predicting frequency coefficients becomes more effective at high sampling rates, how much BPE helps beyond the DCT, and whether compressing predicted actions affects robot task success.

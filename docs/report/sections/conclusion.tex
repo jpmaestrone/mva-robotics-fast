@@ -1,0 +1,7 @@
+\section{Conclusion}
+
+On splines and closed-loop tracing, the DCT accounts for most of the prediction or tracking improvement at high sampling rates, while BPE shortens the sequence, helping the model learn with a limited training budget. Per-step binning remains more accurate on low-rate splines.
+
+FAST+ also reconstructs ALOHA insertion demonstrations and SmolVLA predictions with lower error at similar token and estimated bit budgets, respectively, while both codecs succeed in all eight matched LIBERO settings.
+
+The hard pick-and-place experiment illustrates how mistimed gripper commands can make good velocity predictions fail. It would be interesting to encode the gripper separately from continuous arm motions, then measure closure timing and grasp success across more training seeds. Our results suggest that the advantages of FAST depend on the action signal and which errors matter for the task.
